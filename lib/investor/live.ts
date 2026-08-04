@@ -93,7 +93,10 @@ export async function getLiveFacts(): Promise<LiveFacts> {
         family: String(r.family),
         items: Number(r.items),
         revenue: Number(r.revenue),
-        share: totalBilled > 0 ? (Number(r.revenue) / totalBilled) * 100 : 0,
+        // Rounded here rather than at render: full float precision serialises
+        // into the page payload as long digit runs, which is noise in the HTML
+        // and sets off any pattern-matching that scans it for identifiers.
+        share: totalBilled > 0 ? Math.round((Number(r.revenue) / totalBilled) * 1000) / 10 : 0,
       }));
       // Consultations come from their own view so the doctor-name exclusion in
       // the mix view cannot silently drop them from the total.
@@ -101,7 +104,7 @@ export async function getLiveFacts(): Promise<LiveFacts> {
         family: 'Consultations',
         items: consultItems,
         revenue: consultRevenue,
-        share: totalBilled > 0 ? (consultRevenue / totalBilled) * 100 : 0,
+        share: totalBilled > 0 ? Math.round((consultRevenue / totalBilled) * 1000) / 10 : 0,
       });
       rows.sort((a, b) => b.revenue - a.revenue);
 
