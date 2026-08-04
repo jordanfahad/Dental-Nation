@@ -109,7 +109,7 @@
   },
   {
     "slug": "dash-growth-report.k7m2q9",
-    "url": "https://dental-nation-one.vercel.app/share/growth/c612dfb4-ff89-4099-8a8c-00c114097037",
+    "url": "https://dental-nation-one.vercel.app/share/growth/<token redacted>",
     "proves": "The board growth report — live data, no login, revocable link",
     "status": 200,
     "title": "Dental Nation — Growth Report",
@@ -118,7 +118,7 @@
   },
   {
     "slug": "dash-handover.k7m2q9",
-    "url": "https://dental-nation-one.vercel.app/share/handover/c1bd229d-e438-45f7-a591-b19a5e03168c",
+    "url": "https://dental-nation-one.vercel.app/share/handover/<token redacted>",
     "proves": "The operating handover — who owns what while a person is away",
     "status": 200,
     "title": "Marketing & Growth — Leave Handover",
