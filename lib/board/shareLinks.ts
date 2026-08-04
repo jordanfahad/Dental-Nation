@@ -14,7 +14,7 @@ import { getSupabaseAdmin } from '@/lib/supabase/server';
  * one link never touches the other.
  */
 
-export type ShareScope = 'growth' | 'handover';
+export type ShareScope = 'growth' | 'handover' | 'funnel';
 
 export interface ShareLink {
   id: number;

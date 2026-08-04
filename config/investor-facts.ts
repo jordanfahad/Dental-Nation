@@ -1,0 +1,369 @@
+/**
+ * Every number the investor viewer is allowed to say.
+ *
+ * The rule that makes this file worth existing: components take a `factId`,
+ * never a number. If a figure is not in this registry it cannot be rendered,
+ * so "where did that come from?" always has an answer, and a plausible-looking
+ * benchmark can never quietly appear in a JSX literal.
+ *
+ * Three kinds, and the distinction is the whole point:
+ *
+ *   MEASURED       something our own systems recorded. Carries a window.
+ *   PLANNED        something a plan document targets. Never divided into a
+ *                  MEASURED figure, never plotted on the same axis as one.
+ *   NOT_AVAILABLE  we looked and it is not there. Renders as "not available"
+ *                  with the reason. There is no estimate field, and there will
+ *                  not be one — the absence is itself informative, and filling
+ *                  it with an industry benchmark would be inventing evidence.
+ *
+ * `volatile: true` means the value below is a snapshot for reference only and
+ * the UI MUST read it from the database at request time. These move: between
+ * two passes of the analysis that produced this file, the ingestion counter
+ * moved 2,662 → 2,681 and Google lifetime spend moved 69,786.35 → 69,791.00.
+ * A hardcoded figure would be visibly wrong when someone checks it against the
+ * dashboard in the room.
+ */
+
+export type FactKind = 'MEASURED' | 'PLANNED' | 'NOT_AVAILABLE';
+
+export interface Fact {
+  id: string;
+  kind: FactKind;
+  /** null if and only if kind is NOT_AVAILABLE */
+  value: number | null;
+  unit: 'aed' | 'count' | 'pct' | 'ratio' | 'text';
+  /** what the board reads */
+  label: string;
+  /** a table, a column, a named sheet — never the word "internal" */
+  source: string;
+  /** required on every MEASURED fact */
+  window?: string;
+  volatile?: true;
+  note?: string;
+}
+
+export const FACTS: Fact[] = [
+  // ── The instrument we built ───────────────────────────────────────────────
+  {
+    id: 'ingest.runs',
+    kind: 'MEASURED',
+    value: 2681,
+    unit: 'count',
+    volatile: true,
+    label: 'automated collection runs, every fifteen minutes without a gap',
+    source: 'lane_e.ingestion_log',
+    window: 'since 17 June 2026',
+  },
+  {
+    id: 'ingest.clean_runs',
+    kind: 'MEASURED',
+    value: 0,
+    unit: 'count',
+    volatile: true,
+    label: 'runs where every single source succeeded',
+    source: "lane_e.ingestion_log where status = 'ok'",
+    window: 'since 17 June 2026',
+    note: 'Four of nineteen sources fail on every pass — the on-site GMB form, the My Performance report, the AMC checklist and Lane captions. Fifteen succeed. That is why the status reads "partial" rather than "ok", and it is a known gap, not a surprise.',
+  },
+  {
+    id: 'db.live_rows',
+    kind: 'MEASURED',
+    value: 13271,
+    unit: 'count',
+    volatile: true,
+    label: 'rows held across sixty-two tables',
+    source: 'lane_e, all tables',
+    note: 'Deliberately not the four-million figure the run log implies: each run re-reads the same rolling windows, so that counter measures effort, not size.',
+  },
+  {
+    id: 'sync.sources',
+    kind: 'MEASURED',
+    value: 19,
+    unit: 'count',
+    label: 'named sources covered by ten collection adapters',
+    source: 'lane_e.ingestion_log — fifteen succeeding, four failing',
+  },
+  {
+    id: 'widget.pass_pct',
+    kind: 'MEASURED',
+    value: 97.5,
+    unit: 'pct',
+    volatile: true,
+    label: 'of booking checks found patients could book',
+    source: 'lane_e.widget_health — conclusive checks only',
+    window: 'rolling 7 days',
+    note: 'Monitor faults are excluded rather than counted as clinic outages: the monitor labels them itself, and booking them as downtime would overstate the problem roughly threefold.',
+  },
+  {
+    id: 'widget.real_failures',
+    kind: 'MEASURED',
+    value: 10,
+    unit: 'count',
+    volatile: true,
+    label: 'checks that found a patient could not book',
+    source: 'lane_e.widget_health where conclusive and not ok',
+    window: 'rolling 7 days',
+  },
+  {
+    id: 'share.links',
+    kind: 'MEASURED',
+    value: 2,
+    unit: 'count',
+    volatile: true,
+    label: 'read-only board links issued, revocable at any time',
+    source: 'lane_e.report_share_links',
+  },
+  {
+    id: 'build.hours',
+    kind: 'NOT_AVAILABLE',
+    value: null,
+    unit: 'count',
+    label: 'hours spent building any of this',
+    source: 'lane_e.effort_log (0 rows), mos_effort (0 rows), projects.effort_hours null on all 13',
+    note: 'The 150-hour and 60-hour figures that appear in two project records are estimates someone typed, not time anyone logged. Build effort is not measured anywhere, so it is not claimed anywhere.',
+  },
+
+  // ── The website ───────────────────────────────────────────────────────────
+  {
+    id: 'site.urls',
+    kind: 'MEASURED',
+    value: 128,
+    unit: 'count',
+    label: 'live URLs in the public sitemap',
+    source: 'dentalnation.com/sitemap.xml, fetched 4 August 2026',
+    window: 'as at 4 August 2026',
+    note: '26 English service pages (52 with Arabic), 32 dentist profiles, 10 care journeys, 8 clinic pages, 10 blog posts.',
+  },
+  {
+    id: 'site.pages_claimed',
+    kind: 'NOT_AVAILABLE',
+    value: null,
+    unit: 'count',
+    label: 'the fourteen-thousand-page figure',
+    source: 'lane_e.mos_snapshots org.built_pages = 14000, asserted by the vendor',
+    note: 'A hundred times larger than the 128 URLs the public sitemap actually contains. Unverified, so it is not repeated here. It is the first standing question for the vendor.',
+  },
+
+  // ── The Marketing OS ──────────────────────────────────────────────────────
+  {
+    id: 'mos.kpis_measured',
+    kind: 'MEASURED',
+    value: 12,
+    unit: 'count',
+    label: 'of 52 defined KPIs have a measurement behind them',
+    source: 'lane_e.mos_kpis',
+    note: 'Every one of the fifteen outcome-layer KPIs has zero snapshots, including all six for Smile Club. Definitions are written; instrumentation is not.',
+  },
+  {
+    id: 'mos.segments_used',
+    kind: 'MEASURED',
+    value: 3,
+    unit: 'count',
+    label: 'of 105 built CRM segments are in live use, against a target of ten',
+    source: 'lane_e.mos_snapshots',
+  },
+  {
+    id: 'mos.approvals_pending',
+    kind: 'MEASURED',
+    value: 7,
+    unit: 'count',
+    label: 'content items waiting for approval, none approved, against a three-day service level',
+    source: 'lane_e.mos_approvals',
+    note: 'No reviewer is named on any of the seven.',
+  },
+  {
+    id: 'organic.published_week',
+    kind: 'MEASURED',
+    value: 0,
+    unit: 'count',
+    label: 'pages published per week, against a target of four',
+    source: 'lane_e.mos_snapshots org.published_week',
+    note: 'Red and blocked since 12 June 2026.',
+  },
+  {
+    id: 'crm.conversations',
+    kind: 'MEASURED',
+    value: 3521,
+    unit: 'count',
+    label: 'conversations handled across four WhatsApp inboxes and Instagram',
+    source: 'lane_e.crm_conversation_summary',
+    window: '16 January – 17 July 2026',
+    note: 'WhatsApp 3,451 plus Instagram 70. How many were patients is not recorded — suppliers, recruiters and wrong numbers are inside this count.',
+  },
+  {
+    id: 'crm.bookings',
+    kind: 'MEASURED',
+    value: 23,
+    unit: 'count',
+    label: 'bookings that originated in the CRM',
+    source: 'lane_e.crm_conversation_summary',
+    window: '16 January – 17 July 2026',
+  },
+  {
+    id: 'crm.response_time',
+    kind: 'NOT_AVAILABLE',
+    value: null,
+    unit: 'text',
+    label: 'average first response time',
+    source: 'lane_e.crm_conversation_summary',
+    note: 'The export reports it two ways that disagree — 346 hours in the numeric field against "13 days 6 hours" in the text field. All three numeric/text pairs conflict, so response time is not currently measurable from this source. It is the fix we want first.',
+  },
+  {
+    id: 'smileclub.price_year',
+    kind: 'MEASURED',
+    value: 799,
+    unit: 'aed',
+    label: 'a year for Smile Club membership, or AED 69 a month',
+    source: 'lane_e.mos_snapshots sc.built_live',
+  },
+  {
+    id: 'smileclub.members',
+    kind: 'NOT_AVAILABLE',
+    value: null,
+    unit: 'count',
+    label: 'Smile Club members and membership revenue',
+    source: 'lane_e.mos_kpis — all six Smile Club outcome KPIs have zero snapshots',
+    note: 'Built and live. What remains is selling it, not building it.',
+  },
+
+  // ── Projects ──────────────────────────────────────────────────────────────
+  {
+    id: 'projects.inflight',
+    kind: 'MEASURED',
+    value: 11,
+    unit: 'count',
+    label: 'projects in the register, every one recorded at zero per cent',
+    source: 'lane_e.projects',
+    note: 'All eleven carry the same target date of 30 June 2026, now past, with no owner and no start date — the signature of a bulk import that was never worked. The task detail underneath tells a different story: 34 done, 9 in progress, 46 open of 89.',
+  },
+
+  // ── The money ─────────────────────────────────────────────────────────────
+  {
+    id: 'media.accounted',
+    kind: 'MEASURED',
+    value: 95045.76,
+    unit: 'aed',
+    volatile: true,
+    label: 'of media we can account for in our own data',
+    source: 'lane_e.google_ads_insights_raw plus lane_e.meta_insights_raw',
+    window: '24 November 2025 – 4 August 2026',
+    note: 'The partner’s spend is in no system we hold, so total media placed is higher than this by an amount we cannot state.',
+  },
+  {
+    id: 'google.mar13',
+    kind: 'MEASURED',
+    value: 13109.1,
+    unit: 'aed',
+    volatile: true,
+    label: 'on one campaign recording 995 conversions — AED 13.17 each',
+    source: 'lane_e.google_ads_insights_raw, campaign 23646559368',
+    window: 'from 13 March 2026, still running',
+    note: '995 of the account’s 1,187 lifetime conversions. In the same account another campaign records AED 4,307.73 per conversion — a spread of over three hundred times. These cannot both be counting the same event.',
+  },
+  {
+    id: 'google.search_lifetime',
+    kind: 'MEASURED',
+    value: 47026.26,
+    unit: 'aed',
+    label: 'across seven search campaigns for 49 recorded conversions — AED 959.72 each',
+    source: 'lane_e.google_ads_insights_raw',
+    window: '3 January – 4 August 2026',
+  },
+  {
+    id: 'google.conversion_definition',
+    kind: 'NOT_AVAILABLE',
+    value: null,
+    unit: 'text',
+    label: 'what a Google conversion actually counts',
+    source: 'lane_e.google_ads_insights_raw carries no conversion-action breakdown',
+    note: 'The recorded click types are 1,211 taps on Get Directions and 277 calls. A conversion here may well be a tap on directions. Until that is settled, no cost-per-lead from this source appears anywhere on this page.',
+  },
+  {
+    id: 'pmax.spend',
+    kind: 'MEASURED',
+    value: 7129.9,
+    unit: 'aed',
+    label: 'on Performance Max — a million impressions, 18,722 clicks at AED 0.38',
+    source: 'lane_e.google_ads_insights_raw, three campaigns',
+    window: '26 December 2025 – 2 March 2026, then stopped',
+  },
+  {
+    id: 'meta.whatsapp_spend',
+    kind: 'MEASURED',
+    value: 10674.94,
+    unit: 'aed',
+    label: 'on Meta click-to-WhatsApp across six campaigns',
+    source: 'lane_e.meta_insights_raw',
+    window: 'to 27 April 2026, then stopped',
+  },
+  {
+    id: 'meta.forms_spend',
+    kind: 'MEASURED',
+    value: 932.52,
+    unit: 'aed',
+    label: 'on Meta instant forms — four leads in five months',
+    source: 'lane_e.meta_insights_raw',
+    window: 'to 27 April 2026, then stopped',
+  },
+  {
+    id: 'araby.cost',
+    kind: 'NOT_AVAILABLE',
+    value: null,
+    unit: 'aed',
+    label: 'what the performance partner has cost',
+    source: 'no invoice, spend or cost-per-lead from the partner exists in any table we hold',
+    note: 'We can see 23 bookings attributed in our own data. We cannot see what was invoiced for them. Line-by-line reconciliation is the control we want and do not yet have.',
+  },
+
+  // ── The products ──────────────────────────────────────────────────────────
+  {
+    id: 'ortho.median',
+    kind: 'MEASURED',
+    value: 7325,
+    unit: 'aed',
+    label: 'median orthodontic contract',
+    source: 'lane_e.practo_bills_raw, 58 contracts, interquartile range AED 4,000–10,500',
+    window: '21 April – 2 August 2026',
+    note: 'A median and a quartile rather than a highest and lowest: in a 58-person group at one clinic, the maximum contract is by definition one identifiable patient.',
+  },
+  {
+    id: 'bills.attribution',
+    kind: 'NOT_AVAILABLE',
+    value: null,
+    unit: 'text',
+    label: 'which channel produced which bill',
+    source: 'lane_e.practo_bills_raw has no source, channel or campaign field',
+    note: 'No join exists anywhere between a marketing channel and a treatment bill. Every cost-per-patient figure on this page is therefore a plan figure, never a measured one. Closing this is the single highest-value fix available.',
+  },
+];
+
+const BY_ID = new Map(FACTS.map((f) => [f.id, f]));
+
+export function fact(id: string): Fact {
+  const f = BY_ID.get(id);
+  // Loud rather than silent: a missing fact is a typo in a factId, and a
+  // component that quietly renders nothing would hide it until the board saw it.
+  if (!f) throw new Error(`Unknown factId: ${id}`);
+  return f;
+}
+
+/** Format for display. NOT_AVAILABLE never returns a number. */
+export function formatFact(f: Fact, override?: number | null): string {
+  if (f.kind === 'NOT_AVAILABLE') return 'not available';
+  const v = override ?? f.value;
+  if (v == null) return 'not available';
+  switch (f.unit) {
+    case 'aed':
+      return v >= 1_000_000
+        ? `AED ${(v / 1_000_000).toFixed(2)}M`
+        : v >= 10_000
+          ? `AED ${Math.round(v).toLocaleString('en-US')}`
+          : `AED ${v.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+    case 'pct':
+      return `${v}%`;
+    case 'ratio':
+      return `${v}×`;
+    default:
+      return Math.round(v).toLocaleString('en-US');
+  }
+}

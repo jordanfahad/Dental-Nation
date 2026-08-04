@@ -3,38 +3,63 @@
 import { useState } from 'react';
 import { PERIODS, type PeriodKey, type StageId } from '@/config/investor-funnel';
 import { SAMPLE_FUNNEL } from '@/lib/investor/sample';
-import { CHANNEL_IMPACTS, IMPACTS, PLAN_MONTHLY_PATIENTS, PLAN_MONTHLY_QLS, toPatients } from '@/config/impact-model';
-import { BUDGET, PLAN_SCENARIOS, PLAN_RATES } from '@/config/plan-model';
+import { CHANNEL_IMPACTS, IMPACTS, PLAN_MONTHLY_PATIENTS, toPatients } from '@/config/impact-model';
+import { BUDGET, PLAN_SCENARIOS } from '@/config/plan-model';
+import type { LiveFacts } from '@/lib/investor/live';
 import { CountUp, Reveal, ScrollProgress } from './Motion';
 import { LuxFunnel } from './LuxFunnel';
 import { LuxWaterfall } from './LuxWaterfall';
+import { LuxLedger, LuxAsAt, type LedgerRow } from './LuxLedger';
+import { LuxFilmstrip } from './LuxPlate';
 import { Footnotes } from './Footnotes';
 
 /**
- * The investor viewer, paced as six acts.
+ * The investor viewer, paced as eight acts.
  *
- * THE FLOW PROBLEM THIS FIXES
+ * THE RUNNING ORDER IS THE ARGUMENT, and two placements are load-bearing.
  *
- * The previous version had eight sections, each carrying its own caveats
- * inline. Everything argued at once and nothing landed — which is exactly what
- * "still confusing" meant. Density was the defect, not the content.
+ * Products come before the ledger. Read cold, "AED 959.72 per recorded
+ * conversion" is waste. Read after the board knows the median orthodontic
+ * contract is AED 7,325, the same number is arithmetic.
  *
- * So the page is now paced like print. One idea per act, alternating dark and
- * paper grounds so the reader can feel where they are, and every caveat moved
- * out of the body into collected footnotes at the end. Nothing was deleted —
- * the honesty is all still there, it is just no longer standing in front of
- * the story.
+ * The ledger comes before the waterfall. The waterfall asks the board to switch
+ * Performance Max and Meta back on — and both of them ran already and were
+ * stopped. Showing the track record first is disclosing, then selling. Showing
+ * it second would be selling, then disclosing.
  *
- *   I    The machine            — cover, dark
- *   II   Where we are today     — three figures, paper
- *   III  The journey            — the funnel, interactive
- *   IV   What each action buys  — the waterfall, interactive
- *   V    The ask                — dark, one comparison
- *   VI   Who runs it            — the team and systems
+ *   I    The machine              — dark
+ *   II   What the money built     — paper, evidence
+ *   III  The journey              — paper, the funnel
+ *   IV   What they came for       — dark, the products
+ *   V    What we spent            — paper, the ledger
+ *   VI   What each action buys    — dark, the waterfall
+ *   VII  The ask                  — paper
+ *   VIII Who runs it              — dark
+ *
+ * Dark and paper alternate so a reader can feel where they are without a nav.
  */
-export function LuxViewer({ recipientLabel }: { recipientLabel: string }) {
+
+type ActId = 'estate' | 'journey' | 'product' | 'channel';
+
+export function LuxViewer({
+  recipientLabel,
+  token,
+  live,
+}: {
+  recipientLabel: string;
+  token: string;
+  live: LiveFacts;
+}) {
   const [period, setPeriod] = useState<PeriodKey>('month');
   const [openStage, setOpenStage] = useState<StageId | null>(null);
+  const [open, setOpen] = useState<Record<ActId, string | null>>({
+    estate: null,
+    journey: null,
+    product: null,
+    channel: null,
+  });
+  const openIn = (act: ActId) => (id: string | null) => setOpen((p) => ({ ...p, [act]: id }));
+
   const [active, setActive] = useState<Set<string>>(
     () => new Set(CHANNEL_IMPACTS.filter((c) => c.state === 'LIVE').map((c) => c.id)),
   );
@@ -48,63 +73,83 @@ export function LuxViewer({ recipientLabel }: { recipientLabel: string }) {
 
   const data = SAMPLE_FUNNEL[period];
   const base = PLAN_SCENARIOS.find((s) => s.key === 'base')!;
+  const t = live.treatment;
+  const topFamily = t?.families[0];
 
   return (
     <div className="lux investor bg-[#F7F5EF] text-[#0F1D2B]">
-      {/* Third and last guard on the reveal effect: the timers in Motion.tsx
-          cover a browser whose observer never fires, but they are themselves
-          JS. With scripting off, nothing would ever add `.in` and the document
-          would be blank. This costs one tag and removes that possibility. */}
       <noscript>
         <style
           dangerouslySetInnerHTML={{
-            __html:
-              '.lux .reveal,.lux .reveal-stagger>*{opacity:1!important;transform:none!important}',
+            __html: '.lux .reveal,.lux .reveal-stagger>*{opacity:1!important;transform:none!important}',
           }}
         />
       </noscript>
 
       <ScrollProgress />
 
-      {/* Sample-data marker — quiet, but on every screen */}
       <div className="no-print sticky top-0 z-40 border-b border-[#B8873B]/25 bg-[#F7F5EF]/92 px-5 py-2 backdrop-blur">
-        <p className="eyebrow-lux text-center text-[#B8873B]">Sample data · design review · no real figures</p>
+        <p className="eyebrow-lux text-center text-[#B8873B]">
+          Acts II, IV and V are live data · the funnel and the waterfall are the plan, marked throughout
+        </p>
       </div>
 
-      {/* ══ ACT I — the machine ══════════════════════════════════════════ */}
+      {/* ══ ACT I ════════════════════════════════════════════════════════ */}
       <section className="act-dark">
         <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 sm:py-32">
           <Reveal>
             <p className="eyebrow-lux text-[#D9B778]">Dental Nation</p>
             <h1 className="display display-xl mt-6 max-w-[14ch] text-white">How the growth machine works</h1>
             <div className="rule-gold mt-10 w-[180px]" />
-            <p className="mt-8 max-w-[46ch] text-[15px] leading-relaxed text-white/65 sm:text-[17px]">
-              How people find us, book, arrive, get treated — and what that produces. Every step opens.
+            <p className="mt-8 max-w-[48ch] text-[15px] leading-relaxed text-white/65 sm:text-[17px]">
+              How people find us, book, arrive, get treated — and what that produces. Every step opens, and every
+              figure says where it came from and whether anyone measured it.
             </p>
           </Reveal>
         </div>
       </section>
 
-      {/* ══ ACT II — where we are ════════════════════════════════════════ */}
-      <section className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 sm:py-28">
+      {/* ══ ACT II — what the money built ════════════════════════════════ */}
+      <section id="estate" className="mx-auto max-w-[1100px] scroll-mt-16 px-5 py-20 sm:px-8 sm:py-28">
         <Reveal>
-          <p className="eyebrow-lux text-black/40">Act II · Where we are</p>
-          <h2 className="display display-lg mt-5 max-w-[16ch]">Built in eight months, from nothing</h2>
-        </Reveal>
-
-        <Reveal className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-3" stagger>
-          <Figure value={7} suffix="" label="projects live today" />
-          <Figure value={6} suffix="" label="systems running" />
-          <Figure value={3451} label="patient conversations" />
-        </Reveal>
-
-        <Reveal className="mt-14 max-w-[58ch] border-t border-black/12 pt-7">
-          <p className="text-[15px] leading-relaxed text-black/70">
-            Lead volume is not yet where the targets say it should be. What exists is the machine that gets it there —
-            live, connected, and measuring itself.{' '}
-            <span className="text-[#0F1D2B]">This page runs on it.</span>
+          <p className="eyebrow-lux text-black/40">Act II · What the money built</p>
+          <h2 className="display display-lg mt-5 max-w-[18ch]">
+            The spending bought a system, and the system is running
+          </h2>
+          <p className="mt-7 max-w-[56ch] text-[15px] leading-relaxed text-black/70">
+            First measured media spend: 24 November 2025. First automated data feed: 17 June 2026. Everything below
+            is either running now or honestly marked as not. Where nobody measured the usage, it says so.
           </p>
         </Reveal>
+
+        <LuxLedger
+          rows={ESTATE_ROWS}
+          openId={open.estate}
+          onOpen={openIn('estate')}
+          overrides={live.overrides}
+          groups={[
+            { after: 0, title: 'Built and running' },
+            { after: 6, title: 'Being built, or stalled' },
+          ]}
+        />
+
+        <Reveal className="mt-14">
+          <div className="rule-gold w-full" />
+          <p className="eyebrow-lux mt-7 text-black/40">The evidence · the website</p>
+          <h3 className="display display-md mt-3 max-w-[24ch]">
+            Photographs, not descriptions. Every one is a live page you can open yourself.
+          </h3>
+        </Reveal>
+        <LuxFilmstrip belongsTo="website" token={token} />
+
+        <Reveal className="mt-12">
+          <p className="eyebrow-lux text-black/40">The evidence · the control system</p>
+          <p className="mt-3 max-w-[58ch] text-[13.5px] leading-relaxed text-black/60">
+            The dashboard these figures are read from. These two frames sit behind the same link that opened this
+            page — revoke it and they stop resolving.
+          </p>
+        </Reveal>
+        <LuxFilmstrip belongsTo="dashboard" token={token} />
       </section>
 
       {/* ══ ACT III — the journey ════════════════════════════════════════ */}
@@ -131,21 +176,120 @@ export function LuxViewer({ recipientLabel }: { recipientLabel: string }) {
               ))}
             </div>
           </div>
+          <p className="mt-5 max-w-[56ch] text-[13.5px] leading-relaxed text-black/55">
+            These stage figures are the plan&apos;s shape, not a measurement. No join exists anywhere between a
+            marketing channel and a treatment bill — closing that is the single most valuable fix available to us.
+          </p>
         </Reveal>
 
         <LuxFunnel data={data} openStage={openStage} onOpenDetail={setOpenStage} />
       </section>
 
-      {/* ══ ACT IV — what each action buys ═══════════════════════════════ */}
+      {/* ══ ACT IV — the products ════════════════════════════════════════ */}
+      <section id="product" className="act-dark scroll-mt-16">
+        <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 sm:py-28">
+          <Reveal>
+            <p className="eyebrow-lux text-[#D9B778]">Act IV · What they came for</p>
+            <h2 className="display display-lg mt-5 max-w-[20ch] text-white">
+              {topFamily
+                ? `${topFamily.share.toFixed(0)}% of everything billed is one treatment family`
+                : 'What patients actually bought'}
+            </h2>
+            <p className="mt-7 max-w-[56ch] text-[15px] leading-relaxed text-white/65">
+              This is real billing, not a plan.{' '}
+              {t
+                ? `${t.bills} bills at Dental Nation Al Wasl between ${fmtDate(t.firstBill)} and ${fmtDate(t.lastBill)}.`
+                : 'Billing figures are not reachable from here right now.'}{' '}
+              It is one clinic — Al Maher has no synced practice system, so none of this speaks for it.
+            </p>
+            {t ? (
+              <p className="mt-3">
+                <LuxAsAt readAt={live.readAt} dark />
+              </p>
+            ) : null}
+          </Reveal>
+
+          {t ? (
+            <LuxLedger
+              dark
+              rows={t.families.map((f) => ({
+                id: `fam-${f.family}`,
+                label: f.family,
+                caption: `${f.items} line items · ${f.share.toFixed(1)}% of billed value`,
+                figure: { text: `AED ${Math.round(f.revenue).toLocaleString('en-US')}` },
+                bar: t.families[0].revenue > 0 ? f.revenue / t.families[0].revenue : 0,
+                detail: <FamilyDetail family={f.family} live={live} />,
+              }))}
+              openId={open.product}
+              onOpen={openIn('product')}
+            />
+          ) : null}
+
+          {live.collection ? (
+            <Reveal className="mt-14 border-t border-white/15 pt-8">
+              <p className="eyebrow-lux text-[#D9B778]">The part that is not yet cash</p>
+              <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-white/70">
+                Billing is not collection. Of AED{' '}
+                {Math.round(live.collection.orthoBilled + live.collection.otherBilled).toLocaleString('en-US')} billed,
+                AED {Math.round(live.collection.outstanding).toLocaleString('en-US')} has not yet been received.
+                Orthodontic contracts — the treatments carrying most of the revenue — are collected at{' '}
+                {live.collection.orthoPct ?? '—'}%, against {live.collection.otherPct ?? '—'}% on everything else.
+              </p>
+              <p className="mt-4 text-[12px] italic leading-relaxed text-white/45">
+                Orthodontic work is paid in instalments across a treatment that runs for months, so a low collection
+                rate part-way through is expected, not alarming. What we cannot yet tell is which of it is merely
+                early and which is overdue: the billing feed carries no payment due date and no instalment schedule.
+              </p>
+              <p className="mt-3 text-[10.5px] italic text-white/40">
+                Measured · inv.v_bill_collection_agg, aggregate-only · {fmtDate(t?.firstBill ?? null)} –{' '}
+                {fmtDate(t?.lastBill ?? null)}
+              </p>
+            </Reveal>
+          ) : null}
+
+          <Reveal className="mt-14">
+            <div className="rule-gold w-full" />
+            <p className="eyebrow-lux mt-7 text-[#D9B778]">The evidence · the products</p>
+            <h3 className="display display-md mt-3 max-w-[26ch] text-white">
+              Each offer has a page, a fixed scope and a price
+            </h3>
+          </Reveal>
+          <LuxFilmstrip belongsTo="products" token={token} dark />
+        </div>
+      </section>
+
+      {/* ══ ACT V — what we spent ════════════════════════════════════════ */}
+      <section id="channel" className="mx-auto max-w-[1100px] scroll-mt-16 px-5 py-20 sm:px-8 sm:py-28">
+        <Reveal>
+          <p className="eyebrow-lux text-black/40">Act V · What we spent, and what it bought</p>
+          <h2 className="display display-lg mt-5 max-w-[19ch]">Every dirham we can account for, and what it returned</h2>
+          <p className="mt-7 max-w-[58ch] text-[15px] leading-relaxed text-black/70">
+            Open any line to see what it bought. Two of these ran and were stopped — they are not untried ideas, and
+            the waterfall that follows asks you to switch them back on knowing that.
+          </p>
+        </Reveal>
+
+        <LuxLedger
+          rows={CHANNEL_ROWS}
+          openId={open.channel}
+          onOpen={openIn('channel')}
+          overrides={live.overrides}
+          groups={[
+            { after: 0, title: 'Running now' },
+            { after: 3, title: 'Ran, then stopped' },
+          ]}
+        />
+      </section>
+
+      {/* ══ ACT VI — the waterfall ═══════════════════════════════════════ */}
       <section id="worth" className="act-dark scroll-mt-16">
         <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 sm:py-28">
           <Reveal>
-            <p className="eyebrow-lux text-[#D9B778]">Act IV · What each action buys</p>
-            <h2 className="display display-lg mt-5 max-w-[18ch] text-white">
-              Every action, translated into patients
-            </h2>
-            <p className="mt-6 max-w-[52ch] text-[14.5px] leading-relaxed text-white/60">
-              Start where we are. Switch an action on to see what it adds — switch it off and watch the target fail to
+            <p className="eyebrow-lux text-[#D9B778]">Act VI · What each remaining action buys</p>
+            <h2 className="display display-lg mt-5 max-w-[18ch] text-white">Every action, translated into patients</h2>
+            <p className="mt-6 max-w-[54ch] text-[14.5px] leading-relaxed text-white/60">
+              Everything in this act is the plan&apos;s arithmetic, not a measurement — including the starting bar.
+              Switch an action on to see what the plan says it adds; switch it off and watch the target fail to
               arrive. That gap is what funding it buys.
             </p>
           </Reveal>
@@ -153,13 +297,30 @@ export function LuxViewer({ recipientLabel }: { recipientLabel: string }) {
           <div className="mt-4 rounded-[3px] bg-[#F7F5EF] px-5 py-8 text-[#0F1D2B] sm:px-8 sm:py-10">
             <LuxWaterfall active={active} onToggle={toggle} />
           </div>
+
+          <Reveal className="mt-12">
+            <div className="rule-gold w-full" />
+            <p className="eyebrow-lux mt-7 text-[#D9B778]">Counted already — never added on top</p>
+            <p className="mt-4 max-w-[58ch] text-[14px] leading-relaxed text-white/65">
+              These are the reason the numbers above happen, not extra numbers beside them. Summing them onto the
+              build-up would book the same patient twice, so the page refuses to do it.
+            </p>
+            <ul className="mt-7 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+              {NOT_ADDED.map((n) => (
+                <li key={n.name} className="border-t border-white/15 pt-4">
+                  <p className="text-[13.5px] font-semibold text-white">{n.name}</p>
+                  <p className="mt-1.5 text-[12px] leading-relaxed text-white/55">{n.why}</p>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
       </section>
 
-      {/* ══ ACT V — the ask ══════════════════════════════════════════════ */}
+      {/* ══ ACT VII — the ask ════════════════════════════════════════════ */}
       <section id="ask" className="mx-auto max-w-[1100px] scroll-mt-16 px-5 py-20 sm:px-8 sm:py-28">
         <Reveal>
-          <p className="eyebrow-lux text-black/40">Act V · The ask</p>
+          <p className="eyebrow-lux text-black/40">Act VII · The ask</p>
           <h2 className="display display-lg mt-5 max-w-[16ch]">What the plan costs, and what it returns</h2>
         </Reveal>
 
@@ -167,7 +328,10 @@ export function LuxViewer({ recipientLabel }: { recipientLabel: string }) {
           <div>
             <p className="eyebrow-lux text-black/40">Spending today</p>
             <p className="display display-md mt-3 text-black/45">
-              <CountUp value={BUDGET.currentMonthly.value} format={(v) => `AED ${Math.round(v).toLocaleString('en-US')}`} />
+              <CountUp
+                value={BUDGET.currentMonthly.value}
+                format={(v) => `AED ${Math.round(v).toLocaleString('en-US')}`}
+              />
             </p>
             <p className="mt-2 text-[12px] text-black/45">a month</p>
           </div>
@@ -175,11 +339,11 @@ export function LuxViewer({ recipientLabel }: { recipientLabel: string }) {
           <div>
             <p className="eyebrow-lux text-[#B8873B]">The plan asks for</p>
             <p className="display display-lg mt-3 text-[#0F1D2B]">
-              <CountUp value={3.49} format={(v) => `AED ${v.toFixed(2)}M`} />
+              <CountUp value={BUDGET.y1PaidMedia.value / 1e6} format={(v) => `AED ${v.toFixed(2)}M`} />
             </p>
             <p className="mt-2 text-[12px] text-black/55">
-              paid media across Year 1 · about AED {Math.round(BUDGET.y1PaidMedia.value / 12).toLocaleString('en-US')} a
-              month
+              paid media across Year 1 · about AED{' '}
+              {Math.round(BUDGET.y1PaidMedia.value / 12).toLocaleString('en-US')} a month
             </p>
           </div>
         </Reveal>
@@ -187,7 +351,7 @@ export function LuxViewer({ recipientLabel }: { recipientLabel: string }) {
         <Reveal className="mt-16 border-t border-black/12 pt-10">
           <div className="grid gap-x-10 gap-y-10 sm:grid-cols-3">
             <Figure value={base.newPatients} label="new patients in Year 1" gold />
-            <Figure value={PLAN_MONTHLY_PATIENTS} label="patients every month" />
+            <Figure value={PLAN_MONTHLY_PATIENTS} label="patients a month, averaged across Year 1" />
             <div>
               <p className="display display-md text-[#0F1D2B]">
                 {base.roasLow.toFixed(2)}–{base.roasHigh.toFixed(2)}×
@@ -208,7 +372,11 @@ export function LuxViewer({ recipientLabel }: { recipientLabel: string }) {
               }`}
             >
               <p className={`eyebrow-lux ${s.key === 'base' ? 'text-[#D9B778]' : 'text-black/40'}`}>{s.label}</p>
-              <p className={`tnum mt-3 text-[30px] font-semibold leading-none ${s.key === 'base' ? 'text-white' : 'text-[#0F1D2B]'}`}>
+              <p
+                className={`tnum mt-3 text-[30px] font-semibold leading-none ${
+                  s.key === 'base' ? 'text-white' : 'text-[#0F1D2B]'
+                }`}
+              >
                 {s.newPatients.toLocaleString('en-US')}
               </p>
               <p className={`mt-1.5 text-[11.5px] ${s.key === 'base' ? 'text-white/55' : 'text-black/45'}`}>
@@ -222,11 +390,11 @@ export function LuxViewer({ recipientLabel }: { recipientLabel: string }) {
         </Reveal>
       </section>
 
-      {/* ══ ACT VI — who runs it ═════════════════════════════════════════ */}
+      {/* ══ ACT VIII — who runs it ═══════════════════════════════════════ */}
       <section id="team" className="act-dark scroll-mt-16">
         <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 sm:py-28">
           <Reveal>
-            <p className="eyebrow-lux text-[#D9B778]">Act VI · Who runs it</p>
+            <p className="eyebrow-lux text-[#D9B778]">Act VIII · Who runs it</p>
             <h2 className="display display-lg mt-5 max-w-[20ch] text-white">The channels do not run themselves</h2>
             <p className="mt-6 max-w-[54ch] text-[14.5px] leading-relaxed text-white/60">
               Each person and system owns a part of the plan. These are not extra patients on top of the build-up —
@@ -244,42 +412,461 @@ export function LuxViewer({ recipientLabel }: { recipientLabel: string }) {
                   </span>
                 </div>
                 <p className="mt-2 text-[12.5px] leading-relaxed text-white/55">{i.what}</p>
-                {i.monthlyLeads > 0 ? (
+                {i.id === 'hire-coordinator' ? (
+                  // Never run through toPatients(): these are people we already
+                  // treat, and a new-patient arrival rate does not apply to them.
+                  <p className="tnum mt-3 text-[15px] font-semibold text-[#D9B778]">
+                    Owns {i.monthlyLeads.toLocaleString('en-US')} recall interactions a month — patients we already
+                    have
+                  </p>
+                ) : i.monthlyLeads > 0 ? (
                   <p className="tnum mt-3 text-[15px] font-semibold text-[#D9B778]">
                     Owns {toPatients(i.monthlyLeads).toLocaleString('en-US')} patients a month
                   </p>
-                ) : null}
+                ) : (
+                  <p className="mt-3 text-[12px] italic text-white/40">Not separately modelled</p>
+                )}
               </div>
             ))}
           </Reveal>
         </div>
       </section>
 
-      {/* Footnotes — everything that used to interrupt the story */}
       <Footnotes />
 
-      <footer className="mx-auto max-w-[1100px] px-5 pb-16 sm:px-8">
+      <footer className="mx-auto max-w-[1100px] px-5 pb-14 sm:px-8">
         <div className="rule-gold w-full" />
-        <p className="mt-5 text-[11px] leading-relaxed text-black/45">
-          <span className="font-semibold text-[#B8873B]">Sample data · design review · no real figures</span> ·
-          Prepared for <span className="text-black/70">{recipientLabel}</span>
-        </p>
-        <p className="mt-1 text-[11px] text-black/40">
-          Dental Nation group growth platform · this page reads live data once the design is approved.
+        <p className="mt-5 text-[11px] text-black/40">
+          Prepared for {recipientLabel} · confidential · not for onward circulation
         </p>
       </footer>
     </div>
   );
 }
 
-function Figure({ value, label, suffix, gold }: { value: number; label: string; suffix?: string; gold?: boolean }) {
+function fmtDate(d: string | null): string {
+  if (!d) return '—';
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(
+    new Date(d),
+  );
+}
+
+function Figure({ value, label, gold = false }: { value: number; label: string; gold?: boolean }) {
   return (
     <div>
-      <p className={`display display-lg ${gold ? 'text-[#B8873B]' : 'text-[#0F1D2B]'}`}>
+      <p className={`display display-md ${gold ? 'text-[#B8873B]' : 'text-[#0F1D2B]'}`}>
         <CountUp value={value} />
-        {suffix}
       </p>
-      <p className="mt-3 max-w-[22ch] text-[12px] leading-relaxed text-black/45">{label}</p>
+      <p className="mt-3 max-w-[24ch] text-[12px] leading-relaxed text-black/45">{label}</p>
     </div>
   );
 }
+
+function FamilyDetail({ family, live }: { family: string; live: LiveFacts }) {
+  if (family.startsWith('Orthodontics')) {
+    return (
+      <>
+        <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-white/75">
+          Fifty-eight contracts carry almost all of it. The median is AED 7,325, and the middle half of contracts
+          falls between AED 4,000 and AED 10,500.
+        </p>
+        <p className="mt-4 max-w-[62ch] text-[13px] leading-relaxed text-white/60">
+          A quartile rather than a highest-and-lowest, deliberately: in a group of fifty-eight at a single clinic,
+          the largest contract is by definition one identifiable person.
+        </p>
+        <p className="mt-4 max-w-[62ch] text-[13px] leading-relaxed text-white/60">
+          The 96 follow-up visit lines look like revenue and are not — 93 of them are billed at zero, because the
+          visits are bundled into the contract. They are the cost of delivering it.
+        </p>
+        <p className="mt-5 text-[10.5px] italic text-white/40">
+          Measured · inv.v_treatment_mix_agg — aggregate-only, families under 40 line items folded
+        </p>
+      </>
+    );
+  }
+  if (family === 'Consultations') {
+    return (
+      <>
+        <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-white/75">
+          The front door: {live.treatment?.consultationItems.toLocaleString('en-US')} consultation lines, almost all
+          of them free or nominal. They are how a patient arrives, not how the clinic earns.
+        </p>
+        <p className="mt-5 text-[10.5px] italic text-white/40">Measured · inv.v_consultation_agg</p>
+      </>
+    );
+  }
+  return (
+    <>
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-white/75">
+        Everything outside the named families is deliberately shown as one line. Broken out, several of these groups
+        contain so few items that a single row would describe one identifiable patient — so the grouping is enforced
+        in the database, not chosen in the page.
+      </p>
+      <p className="mt-5 text-[10.5px] italic text-white/40">
+        Measured · inv.v_treatment_mix_agg — the fold is a HAVING clause, not a display rule
+      </p>
+    </>
+  );
+}
+
+/** Act II — what the money built. Figures are factIds; prose is deliberate. */
+const ESTATE_ROWS: LedgerRow[] = [
+  {
+    id: 'dashboard',
+    label: 'The control dashboard',
+    caption: 'every fifteen minutes, without a gap',
+    figure: { factId: 'ingest.runs' },
+    bar: 1,
+    state: 'LIVE',
+    owner: 'In-house',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        Seventeen tabs over one warehouse: spend, leads, bookings, attendance, billing, CRM and search, collected
+        automatically instead of assembled by hand into a deck. Build hours: not recorded.
+      </p>
+    ),
+  },
+  {
+    id: 'sources',
+    label: 'The data pipeline',
+    caption: 'ten adapters, and four sources that fail on every pass',
+    figure: { factId: 'sync.sources' },
+    bar: 15 / 19,
+    state: 'LIVE_EARLY',
+    owner: 'In-house',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        Fifteen of nineteen sources succeed. The four that do not are known by name and have failed consistently
+        since the pipeline was built — which is why the run status reads &ldquo;partial&rdquo; rather than
+        &ldquo;ok&rdquo;. Build hours: not recorded.
+      </p>
+    ),
+  },
+  {
+    id: 'widget',
+    label: 'Booking-widget monitor',
+    caption: 'watches whether a patient can actually book, around the clock',
+    figure: { factId: 'widget.pass_pct' },
+    bar: 0.975,
+    state: 'LIVE',
+    owner: 'In-house',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        Before this existed, a broken booking form was found when someone complained. Now it is found within
+        fifteen minutes. Build hours: not recorded.
+      </p>
+    ),
+  },
+  {
+    id: 'share',
+    label: 'Board reporting and share links',
+    caption: 'read-only, revocable, no login',
+    figure: { factId: 'share.links' },
+    bar: 0.6,
+    state: 'LIVE',
+    owner: 'In-house',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        The report you are reading is one of these. Each link is scoped, counted and can be switched off without
+        touching any other. Build hours: not recorded.
+      </p>
+    ),
+  },
+  {
+    id: 'website',
+    label: 'The website',
+    caption: 'English and Arabic, with booking built in',
+    figure: { factId: 'site.urls' },
+    bar: 1,
+    state: 'LIVE',
+    owner: 'Zavis',
+    detail: (
+      <>
+        <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+          A treatment page for every service, a profile for every clinician, and a separate front door for each of
+          the three clinics. One index page currently returns a 404 while its children resolve — found by our own
+          monitoring, on the fix list.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          The vendor reports fourteen thousand pages built. The public sitemap contains 128. We do not repeat the
+          larger figure; reconciling it is the first standing question.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'crm',
+    label: 'CRM and patient conversations',
+    caption: 'four WhatsApp inboxes and Instagram in one place',
+    figure: { factId: 'crm.conversations' },
+    bar: 1,
+    state: 'LIVE_EARLY',
+    owner: 'Zavis',
+    detail: (
+      <>
+        <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+          Every patient conversation in one place, with booking and no-show recovery built in. Twenty-three bookings
+          are attributed to it so far.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          How many of these conversations were patients is not recorded — suppliers, recruiters and wrong numbers
+          are inside the count. Response time is not yet reliably measurable: the export reports it three ways that
+          disagree with each other.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'smileclub',
+    label: 'Smile Club membership',
+    caption: 'built and live at AED 799 a year — but nobody is counting members',
+    figure: { factId: 'smileclub.members' },
+    state: 'LIVE_EARLY',
+    owner: 'Zavis',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        All six Smile Club outcome measures have zero recorded snapshots. The product exists; what is missing is
+        selling it and instrumenting it, not building it.
+      </p>
+    ),
+  },
+  {
+    id: 'organic',
+    label: 'Organic engine — SEO and content',
+    caption: 'blocked since 12 June against a target of four pages a week',
+    figure: { factId: 'organic.published_week' },
+    bar: 0,
+    state: 'BLOCKED',
+    owner: 'Zavis',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        The cheapest demand in the plan is the one that has not started. This is the clearest single gap between
+        what was designed and what is running.
+      </p>
+    ),
+  },
+  {
+    id: 'segments',
+    label: 'CRM segments',
+    caption: '105 built, against a target of ten in use',
+    figure: { factId: 'mos.segments_used' },
+    bar: 0.3,
+    state: 'BUILDING',
+    owner: 'Zavis',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        Building segments is not the constraint; using them is. A hundred and five exist and three are in live use.
+      </p>
+    ),
+  },
+  {
+    id: 'approvals',
+    label: 'Content approvals',
+    caption: 'seven waiting, none approved, against a three-day service level',
+    figure: { factId: 'mos.approvals_pending' },
+    bar: 0,
+    state: 'BLOCKED',
+    owner: 'Zavis',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        No reviewer is named on any of the seven. This is a decision queue, not a build problem — and it is
+        upstream of the organic engine above.
+      </p>
+    ),
+  },
+  {
+    id: 'kpis',
+    label: 'The measurement layer',
+    caption: '52 KPIs defined, twelve with a measurement behind them',
+    figure: { factId: 'mos.kpis_measured' },
+    bar: 12 / 52,
+    state: 'BUILDING',
+    owner: 'Zavis',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        Every one of the fifteen outcome-layer KPIs has zero snapshots. Definitions are written; the instruments
+        behind them are not built. Until they are, outcome reporting stays manual.
+      </p>
+    ),
+  },
+  {
+    id: 'projects',
+    label: 'The project register',
+    caption: 'eleven projects, every one recorded at zero per cent',
+    figure: { factId: 'projects.inflight' },
+    bar: 0,
+    state: 'NOT_STARTED',
+    owner: 'Zavis',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        Shown as one line rather than eleven, because eleven identical empty cards would overstate what is
+        genuinely there. All carry the same past target date, no owner and no start date — the signature of a bulk
+        import nobody has worked since. The task detail underneath tells a better story: 34 done, 9 in progress, 46
+        open of 89.
+      </p>
+    ),
+  },
+  {
+    id: 'effort',
+    label: 'What all of this cost to build',
+    caption: 'no time log exists in any system',
+    figure: { factId: 'build.hours' },
+    state: 'NOT_STARTED',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        Two projects carry estimates someone typed — 150 hours and 60 hours. Nobody logged them. Rather than
+        present an estimate as a record, this page says the number does not exist.
+      </p>
+    ),
+  },
+];
+
+/** Act V — the money ledger. */
+const CHANNEL_ROWS: LedgerRow[] = [
+  {
+    id: 'google-mar13',
+    label: 'Google — the March campaign',
+    caption: 'still running, and carrying 84% of all recorded conversions',
+    figure: { factId: 'google.mar13' },
+    bar: 1,
+    state: 'LIVE',
+    owner: 'Zavis',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        On its face this is the best money we spend. It is also the reason the conversion figures need a caveat:
+        another campaign in the same account records a cost per conversion three hundred times higher. Both cannot
+        be counting the same event.
+      </p>
+    ),
+  },
+  {
+    id: 'google-search',
+    label: 'Google — search campaigns',
+    caption: 'seven campaigns, 49 recorded conversions',
+    figure: { factId: 'google.search_lifetime' },
+    bar: 0.7,
+    state: 'LIVE',
+    owner: 'Zavis',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        AED 959.72 per recorded conversion. Against a median orthodontic contract of AED 7,325 that can still work
+        — but only if these conversions are enquiries rather than taps on directions, which is exactly what is not
+        yet established.
+      </p>
+    ),
+  },
+  {
+    id: 'google-def',
+    label: 'What a Google conversion counts',
+    caption: 'the question under every figure above',
+    figure: { factId: 'google.conversion_definition' },
+    state: 'BLOCKED',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        The account&apos;s recorded click types are 1,211 taps on Get Directions and 277 calls. Until the
+        conversion action is broken out, no cost-per-lead from this source appears anywhere on this page — which is
+        why you will not find one.
+      </p>
+    ),
+  },
+  {
+    id: 'araby',
+    label: 'The performance partner',
+    caption: 'delivering leads; cost not visible in any system we hold',
+    figure: { factId: 'araby.cost' },
+    state: 'LIVE',
+    owner: 'Partner',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        We can see the bookings. We cannot see the invoice. Line-by-line reconciliation against our own data is the
+        control we want and do not yet have, and it is the second standing ask.
+      </p>
+    ),
+  },
+  {
+    id: 'pmax',
+    label: 'Performance Max',
+    caption: 'a million impressions at AED 0.38 a click, then stopped in March',
+    figure: { factId: 'pmax.spend' },
+    bar: 0.5,
+    state: 'RAN_STOPPED',
+    owner: 'Zavis',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        The waterfall in the next act asks you to switch this back on. It is not an untried idea — it ran for ten
+        weeks, bought reach cheaply, and was stopped.
+      </p>
+    ),
+  },
+  {
+    id: 'meta-ctw',
+    label: 'Meta click-to-WhatsApp',
+    caption: 'six campaigns, stopped in April',
+    figure: { factId: 'meta.whatsapp_spend' },
+    bar: 0.75,
+    state: 'RAN_STOPPED',
+    owner: 'Zavis',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        Meta spend stops in the record on 27 April and Google spend continues. Whether that was a media decision or
+        an ingestion failure is not established — and saying which would be a guess dressed as a strategy.
+      </p>
+    ),
+  },
+  {
+    id: 'meta-forms',
+    label: 'Meta instant forms',
+    caption: 'four leads in five months',
+    figure: { factId: 'meta.forms_spend' },
+    bar: 0.07,
+    state: 'RAN_STOPPED',
+    owner: 'Zavis',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        The clearest negative result in the record, and worth keeping visible: it is the cheapest evidence we have
+        about which formats do not work for this category.
+      </p>
+    ),
+  },
+  {
+    id: 'total',
+    label: 'Total media we can account for',
+    caption: 'across Google and Meta, from first spend to today',
+    figure: { factId: 'media.accounted' },
+    bar: 1,
+    state: 'LIVE',
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        The true total placed is higher than this, by an amount we cannot state, because the performance
+        partner&apos;s spend is in no system we hold.
+      </p>
+    ),
+  },
+];
+
+const NOT_ADDED: { name: string; why: string }[] = [
+  {
+    name: 'Programmatic SEO',
+    why: 'The same organic share already counted under SEO and Google Business. Shown twice by design; summing the two would book the same patients twice.',
+  },
+  {
+    name: 'Creative designer, and creative director',
+    why: 'They own the paid share that is already in the build-up. Better creative changes how well that spend converts, not how much demand exists.',
+  },
+  {
+    name: 'Growth manager',
+    why: 'Owns the same paid share as the designer. Two people, one pool of patients.',
+  },
+  {
+    name: 'Patient coordinator',
+    why: 'Owns recall interactions with people who are already patients. Running them through a new-patient arrival rate would invent patients we already have.',
+  },
+  {
+    name: 'AI search visibility',
+    why: 'Real, and not modelled. No sourced lead number exists, so no number is shown.',
+  },
+  {
+    name: 'The new clinic locations',
+    why: 'Planned arrivals, not new demand. Capacity to serve patients is not the same thing as patients.',
+  },
+];

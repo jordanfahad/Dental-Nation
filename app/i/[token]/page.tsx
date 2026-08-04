@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { bumpShareView, resolveShareToken } from '@/lib/board/shareLinks';
+import { getLiveFacts } from '@/lib/investor/live';
 import { LuxViewer } from '@/components/investor/lux/LuxViewer';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export const metadata: Metadata = {
   title: 'Dental Nation — How the growth machine works',
@@ -9,18 +13,25 @@ export const metadata: Metadata = {
 };
 
 /**
- * PHASE 1 — DESIGN REVIEW ONLY.
+ * The investor viewer.
  *
- * This route renders the full viewer with SAMPLE DATA so the design can be
- * judged at both breakpoints before any data is wired (spec §10). Two things
- * are deliberately NOT here yet, and both land in Phase 2:
+ * The token is the credential — there is no password behind it — so it is
+ * validated server-side on every request and scoped to `funnel`. A growth or
+ * handover token pasted into this URL is a 404, and so is a revoked or expired
+ * one. A visitor can never tell which it was.
  *
- *   - token validation against report_share_links (scope 'funnel'), and
- *   - the real aggregate views (inv_*).
+ * This validation deliberately sits ABOVE the data fetch. An earlier version of
+ * this file treated the token as "a label, not a credential" while it rendered
+ * sample data, which was fine then and became a hole the moment real figures
+ * arrived. Ordering it this way means the hole cannot reopen by someone simply
+ * binding a new query below.
  *
- * Until then every screen carries the SAMPLE DATA banner, and the token is
- * used only to derive a display label so the per-recipient watermark can be
- * reviewed. No link generated now is a real credential.
+ * 🔒 PII: every figure on this page comes from lib/investor/live.ts, which reads
+ * only the `inv` schema — aggregate-only views that suppress small cohorts in
+ * SQL (migration 0023). No patient name, phone number or medical record number
+ * exists in the data surface this route can reach. The gated screenshots are
+ * served by ./plate/[id]/route.ts, which re-validates the same token before it
+ * returns a single byte.
  */
 export default async function InvestorViewerPage({
   params,
@@ -29,12 +40,12 @@ export default async function InvestorViewerPage({
 }) {
   const { token } = await params;
 
-  // Phase 1 only: the token is a label, not a credential. Phase 2 replaces
-  // this with a server-side lookup that 404s on unknown/revoked/expired.
-  const recipientLabel = decodeURIComponent(token)
-    .replace(/[-_]+/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase())
-    .slice(0, 60);
+  const link = await resolveShareToken(token, 'funnel');
+  if (!link) notFound();
 
-  return <LuxViewer recipientLabel={recipientLabel || 'Design review'} />;
+  await bumpShareView(token);
+
+  const live = await getLiveFacts();
+
+  return <LuxViewer recipientLabel={link.label || 'the board'} token={token} live={live} />;
 }
