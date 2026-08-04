@@ -90,7 +90,7 @@ export function LuxViewer({
 
       <div className="no-print sticky top-0 z-40 border-b border-[#B8873B]/25 bg-[#F7F5EF]/92 px-5 py-2 backdrop-blur">
         <p className="eyebrow-lux text-center text-[#B8873B]">
-          Acts II, IV and V are live data · the funnel and the waterfall are the plan, marked throughout
+          Acts II, IV, V — live data · elsewhere — the plan
         </p>
       </div>
 
