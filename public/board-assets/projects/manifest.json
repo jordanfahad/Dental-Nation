@@ -1,0 +1,226 @@
+[
+  {
+    "slug": "site-home",
+    "url": "https://www.dentalnation.com/en",
+    "proves": "The public website — the front door every campaign points at",
+    "status": 200,
+    "title": "Dental Clinic in Dubai, UAE | Dental Nation",
+    "bytes": 203540,
+    "ok": true
+  },
+  {
+    "slug": "site-services",
+    "url": "https://www.dentalnation.com/en/services",
+    "proves": "Twelve treatment pages, each its own landing page for paid search",
+    "status": 200,
+    "title": "Dental Services - Whitening, Implants & More | Dental Nation",
+    "bytes": 126447,
+    "ok": true
+  },
+  {
+    "slug": "site-implants",
+    "url": "https://www.dentalnation.com/en/services/dental-implants",
+    "proves": "A single treatment page — the highest-value service we advertise",
+    "status": 200,
+    "title": "Dental Nation",
+    "bytes": 232999,
+    "ok": true
+  },
+  {
+    "slug": "site-aligners",
+    "url": "https://www.dentalnation.com/en/services/clear-aligners",
+    "proves": "Clear aligners — the treatment with the longest consideration cycle",
+    "status": 200,
+    "title": "Dental Nation",
+    "bytes": 233702,
+    "ok": true
+  },
+  {
+    "slug": "site-emergency",
+    "url": "https://www.dentalnation.com/en/services/24-7-emergency-dental-care",
+    "proves": "Emergency care — the highest-intent search we can win",
+    "status": 200,
+    "title": "Dental Nation",
+    "bytes": 223055,
+    "ok": true
+  },
+  {
+    "slug": "site-journey-align",
+    "url": "https://www.dentalnation.com/en/care-journeys/align",
+    "proves": "A care journey: how a person is guided from problem to treatment",
+    "status": 200,
+    "title": "Orthodontics & Aligner Aesthetics | Dental Nation",
+    "bytes": 125876,
+    "ok": true
+  },
+  {
+    "slug": "site-clinics",
+    "url": "https://www.dentalnation.com/en/clinics",
+    "proves": "Three clinics presented as one group",
+    "status": 200,
+    "title": "Our Clinics | Dental Nation Dubai | Dental Nation",
+    "bytes": 146699,
+    "ok": true
+  },
+  {
+    "slug": "site-tosun",
+    "url": "https://www.dentalnation.com/en/clinics/dr-tosun",
+    "proves": "Dr Tosun Dental — its own clinic page inside the group site",
+    "status": 200,
+    "title": "Dr Tosun branch - Dental Clinic in Umm Suqeim, Dubai | Dental Nation",
+    "bytes": 133742,
+    "ok": true
+  },
+  {
+    "slug": "site-amc",
+    "url": "https://www.dentalnation.com/en/clinics/amc",
+    "proves": "Al Maher (AMC) — its own clinic page inside the group site",
+    "status": 200,
+    "title": "AMC branch - Dental Clinic in Jumeirah 1, Dubai | Dental Nation",
+    "bytes": 132148,
+    "ok": true
+  },
+  {
+    "slug": "site-dentists",
+    "url": "https://www.dentalnation.com/en/dentists",
+    "proves": "The clinicians — the trust layer that converts a considered booking",
+    "status": 200,
+    "title": "Our Dentists - Expert Dental Team in Dubai | Dental Nation",
+    "bytes": 213030,
+    "ok": true
+  },
+  {
+    "slug": "site-blog",
+    "url": "https://www.dentalnation.com/en/blog",
+    "proves": "Editorial content — the organic surface that earns search traffic",
+    "status": 200,
+    "title": "Dental Health Blog - Tips & Treatment Guides | Dental Nation",
+    "bytes": 123698,
+    "ok": true
+  },
+  {
+    "slug": "site-contact",
+    "url": "https://www.dentalnation.com/en/contact",
+    "proves": "Where an enquiry becomes a booking",
+    "status": 200,
+    "title": "Contact Us - Locations, Hours & Directions | Dental Nation",
+    "bytes": 191477,
+    "ok": true
+  },
+  {
+    "slug": "dash-growth-report.k7m2q9",
+    "url": "https://dental-nation-one.vercel.app/share/growth/c612dfb4-ff89-4099-8a8c-00c114097037",
+    "proves": "The board growth report — live data, no login, revocable link",
+    "status": 200,
+    "title": "Dental Nation — Growth Report",
+    "bytes": 234210,
+    "ok": true
+  },
+  {
+    "slug": "dash-handover.k7m2q9",
+    "url": "https://dental-nation-one.vercel.app/share/handover/c1bd229d-e438-45f7-a591-b19a5e03168c",
+    "proves": "The operating handover — who owns what while a person is away",
+    "status": 200,
+    "title": "Marketing & Growth — Leave Handover",
+    "bytes": 192480,
+    "ok": true
+  },
+  {
+    "slug": "dash-arabyads.k7m2q9",
+    "url": "https://dental-nation-one.vercel.app/reports/arabyads",
+    "proves": "The Araby Ads partner report — an external partner measured in our own numbers",
+    "status": 200,
+    "title": "Dental Nation — Performance Report",
+    "bytes": 39056,
+    "ok": true
+  },
+  {
+    "slug": "creative-desk-jobs",
+    "url": "https://creative-desk.vercel.app/download-jobs/Hashid",
+    "proves": "The creative desk — briefs and finished assets handed to the designer",
+    "status": 200,
+    "title": "Hashid · BAU creative brief",
+    "bytes": 66046,
+    "ok": true
+  },
+  {
+    "slug": "product-glow-up",
+    "url": "https://www.dentalnation.com/en/glow-up",
+    "proves": "DN Glow Up — the whitening ritual, a fixed-price productised offer",
+    "status": 200,
+    "title": "The DN Glow Up | Zoom Laser Whitening Dubai AED 1,699 | Dental Nation",
+    "bytes": 111335,
+    "ok": true
+  },
+  {
+    "slug": "product-sos",
+    "url": "https://www.dentalnation.com/en/sos",
+    "proves": "DN SOS — the 60-minute urgent care protocol",
+    "status": 200,
+    "title": "DN SOS | Same-Day Dental Emergency Dubai AED 699 | Dental Nation",
+    "bytes": 119845,
+    "ok": true
+  },
+  {
+    "slug": "product-scan",
+    "url": "https://www.dentalnation.com/en/scan",
+    "proves": "DN Scan — see the outcome before treatment starts",
+    "status": 200,
+    "title": "The DN Scan | Aligner & Braces Planning Dubai AED 499 | Dental Nation",
+    "bytes": 99213,
+    "ok": true
+  },
+  {
+    "slug": "product-first-look",
+    "url": "https://www.dentalnation.com/en/first-look",
+    "proves": "First Look — the entry consultation",
+    "status": 200,
+    "title": "The DN First Look | Dental Checkup Dubai AED 799 | Dental Nation",
+    "bytes": 148618,
+    "ok": true
+  },
+  {
+    "slug": "product-plan",
+    "url": "https://www.dentalnation.com/en/plan",
+    "proves": "The Plan — how a course of treatment is structured",
+    "status": 200,
+    "title": "The DN Plan | Free Implant Planning Consultation Dubai | Dental Nation",
+    "bytes": 98746,
+    "ok": true
+  },
+  {
+    "slug": "product-smile-club",
+    "url": "https://www.dentalnation.com/en/smile-club",
+    "proves": "Smile Club — the membership that turns one visit into a relationship",
+    "status": 404,
+    "ok": false,
+    "error": "HTTP 404"
+  },
+  {
+    "slug": "site-journey-restore",
+    "url": "https://www.dentalnation.com/en/care-journeys/restore",
+    "proves": "The Restore journey — higher-value reconstructive care",
+    "status": 200,
+    "title": "Implants & Full-Arch Rehab | Dental Nation",
+    "bytes": 126593,
+    "ok": true
+  },
+  {
+    "slug": "site-journey-sos",
+    "url": "https://www.dentalnation.com/en/care-journeys/sos",
+    "proves": "The SOS journey — urgent, highest-intent demand",
+    "status": 200,
+    "title": "Emergency & Fast Access Dentistry | Dental Nation",
+    "bytes": 128172,
+    "ok": true
+  },
+  {
+    "slug": "site-journey-family",
+    "url": "https://www.dentalnation.com/en/care-journeys/family",
+    "proves": "The Family journey — multi-patient households",
+    "status": 200,
+    "title": "Family & Routine Dentistry | Dental Nation",
+    "bytes": 122826,
+    "ok": true
+  }
+]
