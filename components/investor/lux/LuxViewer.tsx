@@ -138,6 +138,7 @@ export function LuxViewer({
           openId={open.estate}
           onOpen={openIn('estate')}
           overrides={live.overrides}
+          token={token}
           groups={[
             { after: 0, title: 'Built, and running today' },
             { after: 10, title: 'Still being built' },
@@ -145,26 +146,13 @@ export function LuxViewer({
           ]}
         />
 
-        <Reveal className="mt-14">
+        <Reveal className="mt-16">
           <div className="rule-gold w-full" />
-          <p className="eyebrow-lux mt-7 text-black/40">The evidence · the website</p>
-          <h3 className="display display-md mt-3 max-w-[24ch]">
-            Photographs, not descriptions. Every one is a live page you can open yourself.
-          </h3>
-        </Reveal>
-        <LuxFilmstrip belongsTo="website" token={token} overrides={live.overrides} />
-
-        <Reveal className="mt-12">
-          <p className="eyebrow-lux text-black/40">The evidence · inside the control room</p>
-          <h3 className="display display-md mt-3 max-w-[26ch]">What the machine looks like from the inside</h3>
-          <p className="mt-4 max-w-[58ch] text-[13.5px] leading-relaxed text-black/60">
-            The dashboard itself is staff-access only, because it carries patient-level detail. These are
-            photographs from inside it — the Marketing Operating System, the patient channel, the membership
-            product, the demand plan and the funnel. They load only for someone holding the link that opened this
-            page; revoke it and they stop resolving.
+          <p className="mt-7 max-w-[58ch] text-[13.5px] leading-relaxed text-black/55">
+            Every photograph on this page sits inside the thing it is evidence for — open a line above and its
+            screenshots are there, with the address they were taken from and the date. Nothing here is a mockup.
           </p>
         </Reveal>
-        <LuxFilmstrip belongsTo="dashboard" token={token} overrides={live.overrides} />
       </section>
 
       {/* ══ ACT III — the journey ════════════════════════════════════════ */}
@@ -540,6 +528,7 @@ function FamilyDetail({ family, live }: { family: string; live: LiveFacts }) {
 const ESTATE_ROWS: LedgerRow[] = [
   {
     id: 'website',
+    plates: ['site-home', 'site-services', 'site-implants', 'site-aligners', 'site-emergency', 'site-clinics', 'site-tosun', 'site-amc', 'site-dentists', 'site-blog', 'site-contact'],
     label: 'The website',
     caption: 'the front door — every advert we run points here',
     figure: { factId: 'site.urls' },
@@ -564,6 +553,7 @@ const ESTATE_ROWS: LedgerRow[] = [
   },
   {
     id: 'marketing-os',
+    plates: ['dashboard-marketing-os'],
     label: 'The Marketing Operating System',
     caption: 'owned infrastructure, not rented software',
     figure: { factId: 'sync.sources' },
@@ -588,6 +578,7 @@ const ESTATE_ROWS: LedgerRow[] = [
   },
   {
     id: 'crm',
+    plates: ['dashboard-crm'],
     label: 'Patient conversations, in one place',
     caption: 'four WhatsApp numbers and Instagram, joined up',
     figure: { factId: 'crm.conversations' },
@@ -612,6 +603,7 @@ const ESTATE_ROWS: LedgerRow[] = [
   },
   {
     id: 'dashboard',
+    plates: ['dashboard-funnel', 'dashboard-engine', 'dashboard-demand'],
     label: 'The control room',
     caption: 'one screen showing the whole business, updated every fifteen minutes',
     figure: { factId: 'ingest.runs' },
@@ -619,6 +611,10 @@ const ESTATE_ROWS: LedgerRow[] = [
     state: 'LIVE',
     owner: 'In-house',
     buildTime: 'build.dashboard',
+    link: {
+      href: 'https://dental-nation-one.vercel.app/share/growth/9b9ef177-3493-43e3-89df-3e072d69230d',
+      label: 'Open the live control room',
+    },
     detail: (
       <>
         <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
@@ -633,15 +629,20 @@ const ESTATE_ROWS: LedgerRow[] = [
           from are now the same numbers.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
-          The dashboard itself is staff-access only, because it carries patient-level detail. The photographs in
-          this section are taken from it, and the board report is the view built specifically to be shared outside
-          the company.
+          The link below opens the live control room — the board view of it, reading the same data at the same
+          fifteen-minute refresh. It needs no login and no password. It is a read-only view built specifically to
+          be shared outside the company, and it can be switched off at any moment without touching anything else.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          The staff dashboard behind it stays closed, because that one carries patient-level detail and this is
+          healthcare data. What is shared is the whole picture with the patients taken out.
         </p>
       </>
     ),
   },
   {
     id: 'seo',
+    plates: ['dashboard-contentos', 'site-blog'],
     label: 'The search engine, and the machine that feeds it',
     caption: 'sixty articles in production right now, nothing in the backlog',
     figure: { factId: 'contentos.runs' },
@@ -667,6 +668,7 @@ const ESTATE_ROWS: LedgerRow[] = [
   },
   {
     id: 'concierge',
+    plates: ['product-concierge'],
     label: 'The patient concierge',
     caption: 'a guided way in, instead of a form to fill in',
     figure: { text: 'Live' },
@@ -684,6 +686,7 @@ const ESTATE_ROWS: LedgerRow[] = [
   },
   {
     id: 'smileclub',
+    plates: ['product-smile-club', 'dashboard-smileclub'],
     label: 'Smile Club',
     caption: 'a paid membership — the only recurring revenue in the group',
     figure: { factId: 'smileclub.price_year' },

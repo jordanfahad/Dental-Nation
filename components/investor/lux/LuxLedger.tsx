@@ -3,6 +3,8 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { fact, formatFact, type Fact } from '@/config/investor-facts';
 import { CountUp, Reveal } from './Motion';
+import { plate } from '@/config/investor-evidence';
+import { LuxPlate } from './LuxPlate';
 
 /**
  * The register — one primitive, used by every act that lists things.
@@ -63,6 +65,15 @@ export interface LedgerRow {
   buildTime?: string;
   /** somewhere the reader can go and see it for themselves */
   link?: { href: string; label: string };
+  /**
+   * Plate ids to show inside this row when it opens.
+   *
+   * Evidence belongs next to the claim it supports. An earlier version parked
+   * every screenshot in one filmstrip at the foot of the act, which meant a
+   * reader interested in the website had to scroll past nine other systems to
+   * find its photograph — and by then had forgotten what they were checking.
+   */
+  plates?: string[];
   detail?: ReactNode;
 }
 
@@ -73,6 +84,7 @@ export function LuxLedger({
   overrides = {},
   groups = [],
   dark = false,
+  token = '',
 }: {
   rows: LedgerRow[];
   openId: string | null;
@@ -82,6 +94,8 @@ export function LuxLedger({
   /** hairline sub-heads, inserted after the given 1-based row number */
   groups?: { after: number; title: string }[];
   dark?: boolean;
+  /** needed to resolve gated plate sources */
+  token?: string;
 }) {
   const [hover, setHover] = useState<string | null>(null);
   const anchor = useRef<{ el: HTMLElement; top: number } | null>(null);
@@ -240,6 +254,29 @@ export function LuxLedger({
                   ) : null}
 
                   {row.detail}
+
+                  {row.plates?.length ? (
+                    <div className="mt-7">
+                      <p className={`eyebrow-lux mb-3 ${dark ? 'text-white/40' : 'text-black/35'}`}>
+                        See it
+                      </p>
+                      <div className="scroll-hint">
+                        <div className="scroll-x">
+                          <div className="flex gap-7 pb-2">
+                            {row.plates.map((id) => (
+                              <LuxPlate
+                                key={id}
+                                p={plate(id)}
+                                token={token}
+                                dark={dark}
+                                overrides={overrides}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
 
                   {row.buildTime ? <BuildTime factId={row.buildTime} dark={dark} /> : null}
 
