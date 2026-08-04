@@ -60,6 +60,175 @@ body {
   print-color-adjust: exact;
 }
 
+/* ---- Investor viewer · editorial luxury layer ------------------------------
+   The brief: "super interactive and beautiful, Gucci style."
+
+   What that means in practice, and what it rules out. A fashion house's annual
+   report is not a dashboard with nicer colours — it is paced like print. One
+   idea per screen, type large enough to be a graphic in its own right, deep
+   grounds that let metal-warm accents carry the eye, and motion that is slow
+   and few. The failure mode of the previous version was density: every caveat
+   sat inline, so eight sections each argued at once and none of them landed.
+
+   So: dark full-bleed acts alternating with warm paper, display type at
+   clamp() sizes that scale with the viewport, hairline gold rules instead of
+   borders, and every number arriving rather than simply being present. */
+
+.lux {
+  --ink: #0f1d2b;
+  --ink-deep: #0a141e;
+  --paper: #f7f5ef;
+  --gold: #b8873b;
+  --gold-soft: #d9b778;
+  --navy: #244260;
+}
+
+/* Display type — the single biggest lever on how expensive a page feels. */
+.lux .display {
+  font-family: Optima, Candara, 'Gill Sans', 'Gill Sans MT', 'Trebuchet MS', ui-sans-serif, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 0.98;
+}
+.lux .display-xl {
+  font-size: clamp(38px, 9vw, 104px);
+}
+.lux .display-lg {
+  font-size: clamp(30px, 5.6vw, 64px);
+}
+.lux .display-md {
+  font-size: clamp(22px, 3.4vw, 38px);
+}
+/* Eyebrows: small, wide, quiet — the counterweight to the display sizes. */
+/* 11px, not the 10px this started at: the mobile audit on the board report set
+   10.5px as the floor for anything a reader is expected to actually read, and
+   wide letter-spacing makes uppercase read smaller than its size suggests. */
+.lux .eyebrow-lux {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.lux .tnum,
+.lux [class*='tnum'] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* Hairline gold rule — used instead of borders wherever a divider is needed. */
+.lux .rule-gold {
+  height: 1px;
+  background: linear-gradient(to right, var(--gold), rgba(184, 135, 59, 0));
+}
+
+/* Dark act. These sections are already the full width of the page — the viewer
+   root is not inside a max-width container, each act sets its own gutter with
+   an inner mx-auto. An earlier version added a 100vw escape hatch on top of
+   that, which overshot by the width of the scrollbar (vw counts it, the
+   content box does not) and put a horizontal scrollbar on the whole document.
+   Nothing is needed here but the colour. */
+.lux .act-dark {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ---- Motion ---------------------------------------------------------------
+   Scroll reveal and number count-up are the two effects doing all the work.
+   Both are gated on prefers-reduced-motion, and both are inert in print. */
+.lux .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.lux .reveal.in {
+  opacity: 1;
+  transform: none;
+}
+/* Staggered children — each step arrives just after the one before it. */
+.lux .reveal-stagger > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lux .reveal-stagger.in > * {
+  opacity: 1;
+  transform: none;
+}
+.lux .reveal-stagger.in > *:nth-child(1) { transition-delay: 0ms; }
+.lux .reveal-stagger.in > *:nth-child(2) { transition-delay: 70ms; }
+.lux .reveal-stagger.in > *:nth-child(3) { transition-delay: 140ms; }
+.lux .reveal-stagger.in > *:nth-child(4) { transition-delay: 210ms; }
+.lux .reveal-stagger.in > *:nth-child(5) { transition-delay: 280ms; }
+.lux .reveal-stagger.in > *:nth-child(6) { transition-delay: 350ms; }
+.lux .reveal-stagger.in > *:nth-child(7) { transition-delay: 420ms; }
+.lux .reveal-stagger.in > *:nth-child(8) { transition-delay: 490ms; }
+.lux .reveal-stagger.in > *:nth-child(9) { transition-delay: 560ms; }
+
+/* Charts animate their own geometry rather than snapping. */
+.lux .anim-geo {
+  transition:
+    width 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    y 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    x 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 380ms ease;
+}
+
+/* Funnel focus: the hovered or selected step lifts, the rest recede. */
+.lux .focusable {
+  transition: opacity 320ms ease, filter 320ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lux .dimmed {
+  opacity: 0.32;
+}
+
+/* Elegant pill control — replaces the grid of checkbox cards. */
+.lux .pill {
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    border-color 300ms ease,
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lux .pill:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lux .reveal,
+  .lux .reveal-stagger > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .lux .anim-geo,
+  .lux .focusable,
+  .lux .pill {
+    transition: none !important;
+  }
+}
+
+@media print {
+  .lux .reveal,
+  .lux .reveal-stagger > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .lux .act-dark {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  /* Dark acts print on white, so their light-on-dark text has to come back. */
+  .lux .act-dark * {
+    color: #0f1d2b !important;
+  }
+}
+
 /* ---- Investor funnel viewer -----------------------------------------------
    Two type roles, per the design plan. The DISPLAY face is Optima-first,
    because that is the face dentalnation.com actually uses and it is native on

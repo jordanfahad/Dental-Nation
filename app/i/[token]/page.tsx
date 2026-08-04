@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { InvestorViewer } from '@/components/investor/InvestorViewer';
+import { LuxViewer } from '@/components/investor/lux/LuxViewer';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,5 +36,5 @@ export default async function InvestorViewerPage({
     .replace(/\b\w/g, (c) => c.toUpperCase())
     .slice(0, 60);
 
-  return <InvestorViewer recipientLabel={recipientLabel || 'Design review'} />;
+  return <LuxViewer recipientLabel={recipientLabel || 'Design review'} />;
 }
