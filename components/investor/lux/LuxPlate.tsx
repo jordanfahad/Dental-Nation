@@ -19,9 +19,20 @@ import { Reveal } from './Motion';
  * re-fetch and optimise through a second, unauthenticated request.
  */
 
-export function LuxPlate({ p, token, dark = false }: { p: Plate; token: string; dark?: boolean }) {
-  const measured =
-    p.measured === 'usage not measured' ? null : fact(p.measured.factId);
+export function LuxPlate({
+  p,
+  token,
+  dark = false,
+  overrides = {},
+}: {
+  p: Plate;
+  token: string;
+  dark?: boolean;
+  /** live values for volatile facts — so a plate never disagrees with a register */
+  overrides?: Record<string, number>;
+}) {
+  const measured = p.measured === 'usage not measured' ? null : fact(p.measured.factId);
+  const measuredValue = measured && measured.id in overrides ? overrides[measured.id] : undefined;
 
   return (
     <figure className="w-[280px] shrink-0 sm:w-[380px]">
@@ -50,7 +61,7 @@ export function LuxPlate({ p, token, dark = false }: { p: Plate; token: string; 
               measured
                 ? measured.kind === 'NOT_AVAILABLE'
                   ? `not available — ${measured.label}`
-                  : `${formatFact(measured)} ${measured.label}`
+                  : `${formatFact(measured, measuredValue)} ${measured.label}`
                 : 'usage not measured'
             }
             dark={dark}
@@ -78,8 +89,10 @@ function Line({
 }) {
   return (
     <div className="flex gap-3">
+      {/* 82px, not 64: "MEASURED" at this size with 0.22em tracking is wider
+          than 64px, so the value collided with its own label. */}
       <dt
-        className={`eyebrow-lux w-[64px] shrink-0 pt-[2px] text-[9.5px] ${dark ? 'text-white/35' : 'text-black/35'}`}
+        className={`eyebrow-lux w-[82px] shrink-0 pt-[2px] text-[9.5px] leading-tight ${dark ? 'text-white/35' : 'text-black/35'}`}
       >
         {k}
       </dt>
@@ -102,10 +115,12 @@ export function LuxFilmstrip({
   belongsTo,
   token,
   dark = false,
+  overrides = {},
 }: {
   belongsTo: EstateId;
   token: string;
   dark?: boolean;
+  overrides?: Record<string, number>;
 }) {
   const plates = platesFor(belongsTo);
   if (!plates.length) return null;
@@ -116,7 +131,7 @@ export function LuxFilmstrip({
         <div className="scroll-x">
           <div className="flex gap-7 pb-2">
             {plates.map((p) => (
-              <LuxPlate key={p.id} p={p} token={token} dark={dark} />
+              <LuxPlate key={p.id} p={p} token={token} dark={dark} overrides={overrides} />
             ))}
           </div>
         </div>

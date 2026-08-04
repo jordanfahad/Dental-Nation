@@ -140,7 +140,7 @@ export function LuxViewer({
             Photographs, not descriptions. Every one is a live page you can open yourself.
           </h3>
         </Reveal>
-        <LuxFilmstrip belongsTo="website" token={token} />
+        <LuxFilmstrip belongsTo="website" token={token} overrides={live.overrides} />
 
         <Reveal className="mt-12">
           <p className="eyebrow-lux text-black/40">The evidence · the control system</p>
@@ -149,7 +149,7 @@ export function LuxViewer({
             page — revoke it and they stop resolving.
           </p>
         </Reveal>
-        <LuxFilmstrip belongsTo="dashboard" token={token} />
+        <LuxFilmstrip belongsTo="dashboard" token={token} overrides={live.overrides} />
       </section>
 
       {/* ══ ACT III — the journey ════════════════════════════════════════ */}
@@ -254,7 +254,7 @@ export function LuxViewer({
               Each offer has a page, a fixed scope and a price
             </h3>
           </Reveal>
-          <LuxFilmstrip belongsTo="products" token={token} dark />
+          <LuxFilmstrip belongsTo="products" token={token} dark overrides={live.overrides} />
         </div>
       </section>
 
