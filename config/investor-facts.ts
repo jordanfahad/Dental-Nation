@@ -24,14 +24,14 @@
  * dashboard in the room.
  */
 
-export type FactKind = 'MEASURED' | 'PLANNED' | 'NOT_AVAILABLE';
+export type FactKind = 'MEASURED' | 'PLANNED' | 'ESTIMATED' | 'NOT_AVAILABLE';
 
 export interface Fact {
   id: string;
   kind: FactKind;
   /** null if and only if kind is NOT_AVAILABLE */
   value: number | null;
-  unit: 'aed' | 'count' | 'pct' | 'ratio' | 'text';
+  unit: 'aed' | 'count' | 'pct' | 'ratio' | 'months' | 'text';
   /** what the board reads */
   label: string;
   /** a table, a column, a named sheet — never the word "internal" */
@@ -113,14 +113,74 @@ export const FACTS: Fact[] = [
     label: 'read-only board links issued, revocable at any time',
     source: 'lane_e.report_share_links',
   },
+  /**
+   * BUILD TIME. No time log exists in any system — effort_log, mos_effort and
+   * mos_costs are all empty — so none of this is measured, and it is marked
+   * ESTIMATED rather than dressed up as a record.
+   *
+   * The first three are the marketing head's own figures for work he
+   * commissioned and supervised. The rest are scaled from them by relative
+   * scope. That is a weaker claim and it says so.
+   */
+  {
+    id: 'build.website',
+    kind: 'ESTIMATED',
+    value: 6,
+    unit: 'months',
+    label: 'to build the website',
+    source: 'marketing head’s estimate, 4 August 2026 — no time log exists',
+    note: '128 pages in English and Arabic, a booking engine, three clinic identities and 32 clinician profiles.',
+  },
+  {
+    id: 'build.marketing_os',
+    kind: 'ESTIMATED',
+    value: 2.5,
+    unit: 'months',
+    label: 'to build the Marketing Operating System',
+    source: 'marketing head’s estimate, 4 August 2026 — no time log exists',
+  },
+  {
+    id: 'build.crm',
+    kind: 'ESTIMATED',
+    value: 2,
+    unit: 'months',
+    label: 'to set up the CRM and build the segments',
+    source: 'marketing head’s estimate, 4 August 2026 — no time log exists',
+  },
+  {
+    id: 'build.dashboard',
+    kind: 'ESTIMATED',
+    value: 3,
+    unit: 'months',
+    label: 'to build the control dashboard',
+    source: 'scaled from the three measured-by-memory builds above, by relative scope',
+    note: 'Seventeen views, ten collection adapters and nineteen sources. Scaled against the Marketing OS at 2.5 months, which is a comparable amount of integration work.',
+  },
+  {
+    id: 'build.creative_desk',
+    kind: 'ESTIMATED',
+    value: 1.5,
+    unit: 'months',
+    label: 'to build the creative desk',
+    source: 'scaled by relative scope; the project record carries a 60-hour estimate nobody logged',
+  },
+  {
+    id: 'build.total',
+    kind: 'ESTIMATED',
+    value: 15,
+    unit: 'months',
+    label: 'of build effort across the whole estate',
+    source: 'the sum of the estimates above — overlapping in calendar time, not sequential',
+    note: 'These ran in parallel across roughly nine calendar months, so this is a measure of work done, not of elapsed time.',
+  },
   {
     id: 'build.hours',
     kind: 'NOT_AVAILABLE',
     value: null,
     unit: 'count',
-    label: 'hours spent building any of this',
+    label: 'hours logged against any of it',
     source: 'lane_e.effort_log (0 rows), mos_effort (0 rows), projects.effort_hours null on all 13',
-    note: 'The 150-hour and 60-hour figures that appear in two project records are estimates someone typed, not time anyone logged. Build effort is not measured anywhere, so it is not claimed anywhere.',
+    note: 'The month figures above are considered estimates. Nobody logged hours, so an hour-level figure would be invented precision.',
   },
 
   // ── The website ───────────────────────────────────────────────────────────
@@ -176,9 +236,9 @@ export const FACTS: Fact[] = [
     kind: 'MEASURED',
     value: 0,
     unit: 'count',
-    label: 'pages published per week, against a target of four',
+    label: 'new pages published per week, against a target of four',
     source: 'lane_e.mos_snapshots org.published_week',
-    note: 'Red and blocked since 12 June 2026.',
+    note: 'The distinction matters: programmatic SEO and the Content OS are BUILT and LIVE — the machine that produces pages exists and runs. What has stalled since 12 June is the approval queue in front of it, so the pages it can generate are not being signed off and published. This is a decision bottleneck, not a build gap, which is why the fix is a named reviewer rather than more engineering.',
   },
   {
     id: 'crm.conversations',
@@ -363,6 +423,8 @@ export function formatFact(f: Fact, override?: number | null): string {
       return `${v}%`;
     case 'ratio':
       return `${v}×`;
+    case 'months':
+      return v === 1 ? '1 month' : `${v} months`;
     default:
       return Math.round(v).toLocaleString('en-US');
   }

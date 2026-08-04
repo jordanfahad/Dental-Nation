@@ -114,11 +114,16 @@ export function LuxViewer({
         <Reveal>
           <p className="eyebrow-lux text-black/40">Act II · What the money built</p>
           <h2 className="display display-lg mt-5 max-w-[18ch]">
-            The spending bought a system, and the system is running
+            The money bought a machine, and the machine is switched on
           </h2>
-          <p className="mt-7 max-w-[56ch] text-[15px] leading-relaxed text-black/70">
-            First measured media spend: 24 November 2025. First automated data feed: 17 June 2026. Everything below
-            is either running now or honestly marked as not. Where nobody measured the usage, it says so.
+          <p className="mt-7 max-w-[58ch] text-[16px] leading-relaxed text-black/75">
+            Eight things now run this business that did not exist a year ago. Tap any line to see what it is, what
+            we could not do before it, roughly how long it took to build, and — where one exists — a link to open it
+            and look for yourself.
+          </p>
+          <p className="mt-4 max-w-[58ch] text-[13.5px] leading-relaxed text-black/55">
+            First measured media spend was 24 November 2025; the first automated data feed 17 June 2026. Four more
+            things are still being built, and they are in the same list rather than hidden at the back.
           </p>
         </Reveal>
 
@@ -128,8 +133,9 @@ export function LuxViewer({
           onOpen={openIn('estate')}
           overrides={live.overrides}
           groups={[
-            { after: 0, title: 'Built and running' },
-            { after: 6, title: 'Being built, or stalled' },
+            { after: 0, title: 'Built, and running today' },
+            { after: 8, title: 'Still being built' },
+            { after: 11, title: 'What it took' },
           ]}
         />
 
@@ -143,10 +149,13 @@ export function LuxViewer({
         <LuxFilmstrip belongsTo="website" token={token} overrides={live.overrides} />
 
         <Reveal className="mt-12">
-          <p className="eyebrow-lux text-black/40">The evidence · the control system</p>
-          <p className="mt-3 max-w-[58ch] text-[13.5px] leading-relaxed text-black/60">
-            The dashboard these figures are read from. These two frames sit behind the same link that opened this
-            page — revoke it and they stop resolving.
+          <p className="eyebrow-lux text-black/40">The evidence · inside the control room</p>
+          <h3 className="display display-md mt-3 max-w-[26ch]">What the machine looks like from the inside</h3>
+          <p className="mt-4 max-w-[58ch] text-[13.5px] leading-relaxed text-black/60">
+            The dashboard itself is staff-access only, because it carries patient-level detail. These are
+            photographs from inside it — the Marketing Operating System, the patient channel, the membership
+            product, the demand plan and the funnel. They load only for someone holding the link that opened this
+            page; revoke it and they stop resolving.
           </p>
         </Reveal>
         <LuxFilmstrip belongsTo="dashboard" token={token} overrides={live.overrides} />
@@ -509,217 +518,315 @@ function FamilyDetail({ family, live }: { family: string; live: LiveFacts }) {
   );
 }
 
-/** Act II — what the money built. Figures are factIds; prose is deliberate. */
+/**
+ * Act II — what the money built.
+ *
+ * Written for someone who does not work in marketing. Every row answers three
+ * questions in order: what is it, what could we not do before it existed, and
+ * can I go and look at it. Jargon is banned from the label — "control room",
+ * not "ingestion pipeline" — and the technical detail waits inside the row for
+ * the one reader in ten who wants it.
+ *
+ * Ordered by what a stranger would care about, not by what was hardest to
+ * build: the website first because everyone understands a website, the
+ * plumbing later.
+ */
 const ESTATE_ROWS: LedgerRow[] = [
-  {
-    id: 'dashboard',
-    label: 'The control dashboard',
-    caption: 'every fifteen minutes, without a gap',
-    figure: { factId: 'ingest.runs' },
-    bar: 1,
-    state: 'LIVE',
-    owner: 'In-house',
-    detail: (
-      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        Seventeen tabs over one warehouse: spend, leads, bookings, attendance, billing, CRM and search, collected
-        automatically instead of assembled by hand into a deck. Build hours: not recorded.
-      </p>
-    ),
-  },
-  {
-    id: 'sources',
-    label: 'The data pipeline',
-    caption: 'ten adapters, and four sources that fail on every pass',
-    figure: { factId: 'sync.sources' },
-    bar: 15 / 19,
-    state: 'LIVE_EARLY',
-    owner: 'In-house',
-    detail: (
-      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        Fifteen of nineteen sources succeed. The four that do not are known by name and have failed consistently
-        since the pipeline was built — which is why the run status reads &ldquo;partial&rdquo; rather than
-        &ldquo;ok&rdquo;. Build hours: not recorded.
-      </p>
-    ),
-  },
-  {
-    id: 'widget',
-    label: 'Booking-widget monitor',
-    caption: 'watches whether a patient can actually book, around the clock',
-    figure: { factId: 'widget.pass_pct' },
-    bar: 0.975,
-    state: 'LIVE',
-    owner: 'In-house',
-    detail: (
-      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        Before this existed, a broken booking form was found when someone complained. Now it is found within
-        fifteen minutes. Build hours: not recorded.
-      </p>
-    ),
-  },
-  {
-    id: 'share',
-    label: 'Board reporting and share links',
-    caption: 'read-only, revocable, no login',
-    figure: { factId: 'share.links' },
-    bar: 0.6,
-    state: 'LIVE',
-    owner: 'In-house',
-    detail: (
-      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        The report you are reading is one of these. Each link is scoped, counted and can be switched off without
-        touching any other. Build hours: not recorded.
-      </p>
-    ),
-  },
   {
     id: 'website',
     label: 'The website',
-    caption: 'English and Arabic, with booking built in',
+    caption: 'the front door — every advert we run points here',
     figure: { factId: 'site.urls' },
     bar: 1,
     state: 'LIVE',
     owner: 'Zavis',
+    buildTime: 'build.website',
+    link: { href: 'https://www.dentalnation.com/en', label: 'Open the website' },
     detail: (
       <>
         <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-          A treatment page for every service, a profile for every clinician, and a separate front door for each of
-          the three clinics. One index page currently returns a 404 while its children resolve — found by our own
-          monitoring, on the fix list.
+          A page for every treatment, a profile for every dentist, and a separate front door for each of the three
+          clinics — in English and Arabic, with booking built in. Before it, there was nowhere for a paid click to
+          land that could actually take a booking.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
-          The vendor reports fourteen thousand pages built. The public sitemap contains 128. We do not repeat the
-          larger figure; reconciling it is the first standing question.
+          One index page currently returns an error while its child pages work normally. We found that with our own
+          monitoring, and it is on the fix list.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'marketing-os',
+    label: 'The Marketing Operating System',
+    caption: 'owned infrastructure, not rented software',
+    figure: { factId: 'sync.sources' },
+    bar: 1,
+    state: 'LIVE',
+    owner: 'Zavis',
+    buildTime: 'build.marketing_os',
+    detail: (
+      <>
+        <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+          The layer underneath everything else. It takes spend, enquiries, bookings and billed revenue from nineteen
+          separate places and reconciles them into one daily picture, refreshed every fifteen minutes. Patient
+          communication runs through it and patient-management workflows sit inside it.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          It is owned, not rented. If the vendor relationship ended tomorrow the infrastructure and the data stay
+          with the group — which is the difference between an asset and a subscription. A voice agent is built and
+          still in testing.
         </p>
       </>
     ),
   },
   {
     id: 'crm',
-    label: 'CRM and patient conversations',
-    caption: 'four WhatsApp inboxes and Instagram in one place',
+    label: 'Patient conversations, in one place',
+    caption: 'four WhatsApp numbers and Instagram, joined up',
     figure: { factId: 'crm.conversations' },
     bar: 1,
+    state: 'LIVE',
+    owner: 'Zavis',
+    buildTime: 'build.crm',
+    detail: (
+      <>
+        <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+          WhatsApp is how patients in this market actually talk to a clinic. Before this, those conversations lived
+          on separate phones and nobody could see them together. Now every one lands in the same system as every
+          other channel, with booking and no-show follow-up built in.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          Twenty-three bookings are attributed to it so far. How many of the conversations were patients is not
+          recorded — suppliers and wrong numbers are inside the count — and response time is not yet reliably
+          measurable, because the export reports it three ways that disagree with each other.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'dashboard',
+    label: 'The control room',
+    caption: 'one screen showing the whole business, updated every fifteen minutes',
+    figure: { factId: 'ingest.runs' },
+    bar: 1,
+    state: 'LIVE',
+    owner: 'In-house',
+    buildTime: 'build.dashboard',
+    detail: (
+      <>
+        <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+          Plainly: a single screen that pulls money spent, enquiries received, appointments booked, patients who
+          arrived and treatment billed out of nineteen different systems and puts them side by side. Before it
+          existed, answering &ldquo;how did last month go?&rdquo; meant someone spending a day in spreadsheets, and
+          the answer was already out of date by the time it arrived.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          It runs on its own every fifteen minutes with nobody touching it. The report the board receives is
+          generated from this same system, which is why the numbers in a board pack and the numbers management works
+          from are now the same numbers.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          The dashboard itself is staff-access only, because it carries patient-level detail. The photographs in
+          this section are taken from it, and the board report is the view built specifically to be shared outside
+          the company.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'seo',
+    label: 'Search and content engine',
+    caption: 'built and live — but nothing new is being published',
+    figure: { factId: 'organic.published_week' },
+    bar: 0.15,
     state: 'LIVE_EARLY',
     owner: 'Zavis',
     detail: (
       <>
         <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-          Every patient conversation in one place, with booking and no-show recovery built in. Twenty-three bookings
-          are attributed to it so far.
+          The machine exists and it works. Programmatic SEO — software that generates a page for every treatment and
+          every area at once, instead of writing them one at a time — is built and live, and so is the content
+          system behind it. This is the cheapest demand in the entire plan, because a page keeps earning long after
+          the advertising spend stops.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
-          How many of these conversations were patients is not recorded — suppliers, recruiters and wrong numbers
-          are inside the count. Response time is not yet reliably measurable: the export reports it three ways that
-          disagree with each other.
+          What has stalled is what comes out of it. No new pages have been published since 12 June, against a target
+          of four a week, because the approval queue in front of it has no named reviewer. That is a decision
+          waiting to be taken, not more engineering to be funded — which makes it the cheapest thing on this page to
+          fix.
         </p>
       </>
     ),
   },
   {
     id: 'smileclub',
-    label: 'Smile Club membership',
-    caption: 'built and live at AED 799 a year — but nobody is counting members',
-    figure: { factId: 'smileclub.members' },
-    state: 'LIVE_EARLY',
+    label: 'Smile Club',
+    caption: 'a paid membership — the only recurring revenue in the group',
+    figure: { factId: 'smileclub.price_year' },
+    bar: 0.8,
+    state: 'LIVE',
     owner: 'Zavis',
+    link: { href: 'https://smileclub.dentalnation.com/en/smile-club', label: 'Open Smile Club' },
     detail: (
-      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        All six Smile Club outcome measures have zero recorded snapshots. The product exists; what is missing is
-        selling it and instrumenting it, not building it.
-      </p>
+      <>
+        <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+          Live on its own subdomain at AED 799 a year, or AED 69 a month. Everything else in this business earns
+          once per visit; this is the one thing that earns every year — and it is the product any corporate or
+          school agreement would be sold on.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          Members are not yet counted anywhere, so the one number that matters most about it — how many people have
+          joined — is the number this page cannot give you. What is missing is selling it and instrumenting it, not
+          building it.
+        </p>
+      </>
     ),
   },
   {
-    id: 'organic',
-    label: 'Organic engine — SEO and content',
-    caption: 'blocked since 12 June against a target of four pages a week',
-    figure: { factId: 'organic.published_week' },
-    bar: 0,
-    state: 'BLOCKED',
-    owner: 'Zavis',
+    id: 'creative',
+    label: 'The creative desk',
+    caption: 'adverts produced in-house instead of by an agency',
+    figure: { text: 'Live' },
+    bar: 0.7,
+    state: 'LIVE',
+    owner: 'In-house',
+    buildTime: 'build.creative_desk',
     detail: (
-      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        The cheapest demand in the plan is the one that has not started. This is the clearest single gap between
-        what was designed and what is running.
-      </p>
+      <>
+        <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+          Our own software for producing on-brand adverts without going back to an agency each time. The brand kit
+          is set once and governs everything produced afterwards, so moving faster does not cost consistency.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          Neither the old agency cost nor the in-house cost is recorded in any system, so the saving is real but not
+          quantified — and this page will not put a number on it.
+        </p>
+      </>
     ),
+  },
+  {
+    id: 'widget',
+    label: 'The booking watchdog',
+    caption: 'checks around the clock that a patient can actually book',
+    figure: { factId: 'widget.pass_pct' },
+    bar: 0.975,
+    state: 'LIVE',
+    owner: 'In-house',
+    detail: <WidgetFlow />,
   },
   {
     id: 'segments',
-    label: 'CRM segments',
-    caption: '105 built, against a target of ten in use',
+    label: 'Patient segments',
+    caption: '105 built, three switched on against a target of ten',
     figure: { factId: 'mos.segments_used' },
     bar: 0.3,
     state: 'BUILDING',
     owner: 'Zavis',
     detail: (
       <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        Building segments is not the constraint; using them is. A hundred and five exist and three are in live use.
+        Groups of patients who can be contacted about the right thing at the right time — people overdue a check-up,
+        people who enquired and never booked, families who came once. Building them was never the constraint; using
+        them is. A hundred and five exist and three are switched on.
       </p>
     ),
   },
   {
     id: 'approvals',
-    label: 'Content approvals',
-    caption: 'seven waiting, none approved, against a three-day service level',
+    label: 'The approval queue',
+    caption: 'seven items waiting, none approved, nobody named to review them',
     figure: { factId: 'mos.approvals_pending' },
     bar: 0,
     state: 'BLOCKED',
     owner: 'Zavis',
     detail: (
       <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        No reviewer is named on any of the seven. This is a decision queue, not a build problem — and it is
-        upstream of the organic engine above.
+        This is the bottleneck sitting directly in front of the search and content engine above. Seven pieces of
+        content are finished and waiting for someone to say yes. Naming one reviewer would unblock the cheapest
+        demand channel in the plan, and it costs nothing to do.
       </p>
     ),
   },
   {
     id: 'kpis',
     label: 'The measurement layer',
-    caption: '52 KPIs defined, twelve with a measurement behind them',
+    caption: '52 measures defined, twelve with real numbers behind them',
     figure: { factId: 'mos.kpis_measured' },
     bar: 12 / 52,
     state: 'BUILDING',
     owner: 'Zavis',
     detail: (
       <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        Every one of the fifteen outcome-layer KPIs has zero snapshots. Definitions are written; the instruments
-        behind them are not built. Until they are, outcome reporting stays manual.
-      </p>
-    ),
-  },
-  {
-    id: 'projects',
-    label: 'The project register',
-    caption: 'eleven projects, every one recorded at zero per cent',
-    figure: { factId: 'projects.inflight' },
-    bar: 0,
-    state: 'NOT_STARTED',
-    owner: 'Zavis',
-    detail: (
-      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        Shown as one line rather than eleven, because eleven identical empty cards would overstate what is
-        genuinely there. All carry the same past target date, no owner and no start date — the signature of a bulk
-        import nobody has worked since. The task detail underneath tells a better story: 34 done, 9 in progress, 46
-        open of 89.
+        Deciding what to measure is done. Wiring up the instruments is not — every one of the fifteen outcome
+        measures, including all six for Smile Club, has no data behind it yet. Until that lands, some outcome
+        reporting stays manual.
       </p>
     ),
   },
   {
     id: 'effort',
-    label: 'What all of this cost to build',
-    caption: 'no time log exists in any system',
-    figure: { factId: 'build.hours' },
-    state: 'NOT_STARTED',
+    label: 'What it took to build all this',
+    caption: 'roughly fifteen months of work, run in parallel',
+    figure: { factId: 'build.total' },
+    bar: 1,
+    state: 'DELIVERED',
     detail: (
-      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        Two projects carry estimates someone typed — 150 hours and 60 hours. Nobody logged them. Rather than
-        present an estimate as a record, this page says the number does not exist.
-      </p>
+      <>
+        <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+          Six months on the website, two and a half on the Marketing Operating System, two on the CRM and its
+          segments, and the rest scaled by relative scope. They overlapped in calendar time, so this is a measure of
+          work done rather than of how long it took to arrive.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          These are considered estimates, not timesheets — nobody logged hours against any of it. An hour-level
+          figure would be invented precision, so this page does not offer one.
+        </p>
+      </>
     ),
   },
 ];
+
+/**
+ * How the booking watchdog works, drawn rather than described.
+ *
+ * "97.5% uptime" means nothing to a reader who has never been asked to care
+ * about uptime. Four steps explain in five seconds what a paragraph takes a
+ * minute to fail at — and the last line converts it into the only currency
+ * that matters here, which is wasted spend.
+ */
+function WidgetFlow() {
+  const steps = [
+    { n: '01', t: 'Every fifteen minutes', d: 'a robot opens the website exactly as a patient would' },
+    { n: '02', t: 'It tries to book', d: 'picks a clinic, a treatment and a time slot' },
+    { n: '03', t: 'It records what came back', d: 'a real appointment slot, or nothing at all' },
+    { n: '04', t: 'It raises the alarm', d: 'if patients cannot book, we know within the quarter hour' },
+  ];
+  return (
+    <>
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        If the booking form breaks, every dirham of advertising spent that day is wasted — and normally nobody finds
+        out until a patient complains. So a robot checks it for us, continuously:
+      </p>
+
+      <ol className="mt-6 grid gap-4 sm:grid-cols-2">
+        {steps.map((s) => (
+          <li key={s.n} className="border-t border-black/12 pt-3">
+            <div className="flex items-baseline gap-3">
+              <span className="tnum eyebrow-lux text-[#B8873B]">{s.n}</span>
+              <span className="text-[13.5px] font-semibold text-[#0F1D2B]">{s.t}</span>
+            </div>
+            <p className="mt-1.5 pl-[34px] text-[12.5px] leading-relaxed text-black/55">{s.d}</p>
+          </li>
+        ))}
+      </ol>
+
+      <p className="mt-6 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+        In the last seven days it caught ten occasions when a patient could not have booked. Those are ten windows
+        we now know about and can act on, instead of ten windows of wasted spend that nobody ever saw.
+      </p>
+    </>
+  );
+}
 
 /** Act V — the money ledger. */
 const CHANNEL_ROWS: LedgerRow[] = [

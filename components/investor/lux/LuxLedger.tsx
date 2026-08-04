@@ -59,6 +59,10 @@ export interface LedgerRow {
   bar?: number;
   state?: MeasuredState;
   owner?: 'In-house' | 'Zavis' | 'Partner' | 'To hire';
+  /** how long it took to build — a factId, always ESTIMATED */
+  buildTime?: string;
+  /** somewhere the reader can go and see it for themselves */
+  link?: { href: string; label: string };
   detail?: ReactNode;
 }
 
@@ -213,6 +217,21 @@ export function LuxLedger({
               >
                 <Reveal>
                   {row.detail}
+
+                  {row.buildTime ? <BuildTime factId={row.buildTime} dark={dark} /> : null}
+
+                  {row.link ? (
+                    <a
+                      href={row.link.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="focusable mt-5 inline-flex min-h-[38px] items-center gap-2 border-b border-[#B8873B]/50 pb-1 text-[13px] font-medium text-[#B8873B] transition-colors hover:border-[#B8873B]"
+                    >
+                      {row.link.label}
+                      <span aria-hidden>↗</span>
+                    </a>
+                  ) : null}
+
                   {f ? <FactSource f={f} dark={dark} /> : null}
                 </Reveal>
               </div>
@@ -234,10 +253,41 @@ export function FactSource({ f, dark = false }: { f: Fact; dark?: boolean }) {
         </p>
       ) : null}
       <p className={`text-[10.5px] italic ${dark ? 'text-white/40' : 'text-black/40'}`}>
-        {f.kind === 'MEASURED' ? 'Measured' : f.kind === 'PLANNED' ? 'Planned' : 'Not available'} ·{' '}
+        {f.kind === 'MEASURED'
+          ? 'Measured'
+          : f.kind === 'PLANNED'
+            ? 'Planned'
+            : f.kind === 'ESTIMATED'
+              ? 'Estimated, not measured'
+              : 'Not available'}{' '}
+        ·{' '}
         {f.source}
         {f.window ? ` · ${f.window}` : ''}
       </p>
+    </div>
+  );
+}
+
+/**
+ * How long it took to build. Rendered in its own frame rather than as another
+ * figure in the row, because it is an estimate sitting on a page where
+ * everything else is measured, and the reader deserves to see which is which
+ * without hunting for a footnote.
+ */
+function BuildTime({ factId, dark }: { factId: string; dark: boolean }) {
+  const f = fact(factId);
+  if (f.value == null) return null;
+  return (
+    <div
+      className={`mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-l-2 border-[#B8873B]/40 pl-4`}
+    >
+      <span className={`tnum text-[19px] font-semibold ${dark ? 'text-white' : 'text-[#0F1D2B]'}`}>
+        {formatFact(f)}
+      </span>
+      <span className={`text-[12.5px] ${dark ? 'text-white/60' : 'text-black/55'}`}>{f.label}</span>
+      <span className={`text-[10.5px] italic ${dark ? 'text-white/40' : 'text-black/40'}`}>
+        estimated — no time log exists
+      </span>
     </div>
   );
 }
