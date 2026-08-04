@@ -189,17 +189,24 @@ export function LuxLedger({
                       <div className="mt-3" />
                     )}
 
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-4">
-                      <p className={`text-[11.5px] ${muted}`}>
+                    {/* One quiet line, not three competing ones.
+                        An earlier version printed a coloured status word, the
+                        owner and the caption side by side on every row. Thirteen
+                        rows of that is a wall — the eye has nowhere to rest and
+                        the page reads as a database export. Status is now a
+                        single dot, ownership moves inside the row where it is
+                        actually being asked about, and the caption gets the line
+                        to itself. */}
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-7">
+                      <p className={`flex items-center gap-2.5 text-[12.5px] ${muted}`}>
                         {row.state ? (
                           <span
-                            className="mr-2 font-semibold"
-                            style={{ color: STATE_COLOR[row.state] }}
-                          >
-                            {STATE_LABEL[row.state]}
-                          </span>
+                            aria-label={STATE_LABEL[row.state]}
+                            title={STATE_LABEL[row.state]}
+                            className="inline-block h-[7px] w-[7px] shrink-0 rounded-full"
+                            style={{ background: STATE_COLOR[row.state] }}
+                          />
                         ) : null}
-                        {row.owner ? <span className="mr-2">{row.owner} ·</span> : null}
                         {row.caption}
                       </p>
                       <p className="text-[11px] font-medium text-[#B8873B] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100">
@@ -216,6 +223,22 @@ export function LuxLedger({
                 className={`mb-8 ml-[34px] border-l border-[#B8873B]/35 pl-5 sm:ml-[62px] sm:pl-7 ${dark ? 'text-white/70' : 'text-black/70'}`}
               >
                 <Reveal>
+                  {/* Status and owner in words, here, where a reader has asked
+                      for detail — rather than shouted on a row they are only
+                      scanning. */}
+                  {row.state || row.owner ? (
+                    <p className="eyebrow-lux mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+                      {row.state ? (
+                        <span style={{ color: STATE_COLOR[row.state] }}>{STATE_LABEL[row.state]}</span>
+                      ) : null}
+                      {row.owner ? (
+                        <span className={dark ? 'text-white/40' : 'text-black/35'}>
+                          Built by {row.owner}
+                        </span>
+                      ) : null}
+                    </p>
+                  ) : null}
+
                   {row.detail}
 
                   {row.buildTime ? <BuildTime factId={row.buildTime} dark={dark} /> : null}

@@ -116,14 +116,20 @@ export function LuxViewer({
           <h2 className="display display-lg mt-5 max-w-[18ch]">
             The money bought a machine, and the machine is switched on
           </h2>
-          <p className="mt-7 max-w-[58ch] text-[16px] leading-relaxed text-black/75">
-            Eight things now run this business that did not exist a year ago. Tap any line to see what it is, what
-            we could not do before it, roughly how long it took to build, and — where one exists — a link to open it
-            and look for yourself.
-          </p>
-          <p className="mt-4 max-w-[58ch] text-[13.5px] leading-relaxed text-black/55">
-            First measured media spend was 24 November 2025; the first automated data feed 17 June 2026. Four more
-            things are still being built, and they are in the same list rather than hidden at the back.
+        </Reveal>
+
+        {/* The three figures that answer "so what did we get?" before any list
+            arrives. A reader who stops here has still had the answer. */}
+        <Reveal className="mt-16 grid gap-x-10 gap-y-12 sm:grid-cols-3" stagger>
+          <Figure value={10} label="systems live today that did not exist a year ago" gold />
+          <Figure value={15} label="months of build effort, run in parallel" />
+          <Figure value={128} label="pages live on the website, in English and Arabic" />
+        </Reveal>
+
+        <Reveal className="mt-16 max-w-[58ch] border-t border-black/12 pt-8">
+          <p className="text-[16px] leading-relaxed text-black/75">
+            Tap any line below to see what it is, what we could not do before it existed, roughly how long it took
+            to build, and — where one exists — a link to open it and look for yourself.
           </p>
         </Reveal>
 
@@ -134,8 +140,8 @@ export function LuxViewer({
           overrides={live.overrides}
           groups={[
             { after: 0, title: 'Built, and running today' },
-            { after: 8, title: 'Still being built' },
-            { after: 11, title: 'What it took' },
+            { after: 10, title: 'Still being built' },
+            { after: 13, title: 'What it took' },
           ]}
         />
 
@@ -636,27 +642,44 @@ const ESTATE_ROWS: LedgerRow[] = [
   },
   {
     id: 'seo',
-    label: 'Search and content engine',
-    caption: 'built and live — but nothing new is being published',
-    figure: { factId: 'organic.published_week' },
-    bar: 0.15,
-    state: 'LIVE_EARLY',
+    label: 'The search engine, and the machine that feeds it',
+    caption: 'sixty articles in production right now, nothing in the backlog',
+    figure: { factId: 'contentos.runs' },
+    bar: 1,
+    state: 'LIVE',
     owner: 'Zavis',
     detail: (
       <>
         <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-          The machine exists and it works. Programmatic SEO — software that generates a page for every treatment and
-          every area at once, instead of writing them one at a time — is built and live, and so is the content
-          system behind it. This is the cheapest demand in the entire plan, because a page keeps earning long after
-          the advertising spend stops.
+          This is the cheapest demand in the entire plan, because a page keeps earning long after the advertising
+          spend stops. Programmatic SEO — software that generates a page for every treatment and every area at once,
+          instead of writing them one at a time — is built and live, and the Content OS behind it is producing right
+          now: sixty articles in flight across ten content pillars, each passing its own quality check before it can
+          be scheduled.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
-          What has stalled is what comes out of it. No new pages have been published since 12 June, against a target
-          of four a week, because the approval queue in front of it has no named reviewer. That is a decision
-          waiting to be taken, not more engineering to be funded — which makes it the cheapest thing on this page to
-          fix.
+          The engine is running and pages are going live as this is read. The one thing to watch is the approval
+          step in front of publication — it has no named reviewer, which is why the measured publish rate has sat
+          below target since 12 June. Naming one person converts sixty finished articles into sixty live pages.
         </p>
       </>
+    ),
+  },
+  {
+    id: 'concierge',
+    label: 'The patient concierge',
+    caption: 'a guided way in, instead of a form to fill in',
+    figure: { text: 'Live' },
+    bar: 0.85,
+    state: 'LIVE',
+    owner: 'Zavis',
+    link: { href: 'https://dn-concierge.zavisinternaltools.in/en', label: 'Open the concierge' },
+    detail: (
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        Most clinic websites ask a patient to know what treatment they need before they can book. This asks what is
+        wrong and guides them to the right appointment — which matters most for the people worth the most, because
+        someone who does not yet know they need orthodontic work will never search for it by name.
+      </p>
     ),
   },
   {

@@ -232,6 +232,16 @@ export const FACTS: Fact[] = [
     note: 'No reviewer is named on any of the seven.',
   },
   {
+    id: 'contentos.runs',
+    kind: 'MEASURED',
+    value: 60,
+    unit: 'count',
+    label: 'articles in production in the Content OS, with nothing in the backlog',
+    source: 'contentos.zavisinternaltools.in/dental-nation/runs, read 4 August 2026',
+    window: 'as at 4 August 2026',
+    note: 'Ten content pillars. Each run carries its own quality-assurance pass before it can be scheduled — the engine is producing, and the queue behind it is empty.',
+  },
+  {
     id: 'organic.published_week',
     kind: 'MEASURED',
     value: 0,
