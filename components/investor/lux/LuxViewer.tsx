@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { PERIODS, type PeriodKey, type StageId } from '@/config/investor-funnel';
 import { SAMPLE_FUNNEL } from '@/lib/investor/sample';
-import { CHANNEL_IMPACTS, IMPACTS, PLAN_MONTHLY_PATIENTS, toPatients } from '@/config/impact-model';
+import { CHANNEL_IMPACTS, IMPACTS, PLAN_MONTHLY_PATIENTS, toPatients, toRevenue } from '@/config/impact-model';
 import { BUDGET, PLAN_SCENARIOS } from '@/config/plan-model';
 import type { LiveFacts } from '@/lib/investor/live';
 import { CountUp, Reveal, ScrollProgress } from './Motion';
@@ -300,6 +300,8 @@ export function LuxViewer({
           <div className="mt-4 rounded-[3px] bg-[#F7F5EF] px-5 py-8 text-[#0F1D2B] sm:px-8 sm:py-10">
             <LuxWaterfall active={active} onToggle={toggle} />
           </div>
+
+          <ExecutionImpact />
 
           <Reveal className="mt-12">
             <div className="rule-gold w-full" />
@@ -728,6 +730,8 @@ const ESTATE_ROWS: LedgerRow[] = [
     bar: 0.975,
     state: 'LIVE',
     owner: 'In-house',
+    plates: ['site-contact', 'dashboard-funnel'],
+    link: { href: 'https://dental-nation-one.vercel.app/share/growth/9b9ef177-3493-43e3-89df-3e072d69230d', label: 'See it in the control room' },
     detail: <WidgetFlow />,
   },
   {
@@ -738,13 +742,9 @@ const ESTATE_ROWS: LedgerRow[] = [
     bar: 0.3,
     state: 'BUILDING',
     owner: 'Zavis',
-    detail: (
-      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        Groups of patients who can be contacted about the right thing at the right time — people overdue a check-up,
-        people who enquired and never booked, families who came once. Building them was never the constraint; using
-        them is. A hundred and five exist and three are switched on.
-      </p>
-    ),
+    plates: ['dashboard-crm'],
+    link: { href: 'https://dental-nation-one.vercel.app/share/growth/9b9ef177-3493-43e3-89df-3e072d69230d', label: 'See the patient channel live' },
+    detail: <SegmentsDetail />,
   },
   {
     id: 'approvals',
@@ -801,6 +801,165 @@ const ESTATE_ROWS: LedgerRow[] = [
     ),
   },
 ];
+
+/**
+ * Patient segments, made concrete.
+ *
+ * "105 built, three in use" is a governance fact, not an explanation. A reader
+ * needs to know what a segment IS before the ratio means anything — so name
+ * the real ones, say what each is worth, and let the gap speak for itself.
+ */
+function SegmentsDetail() {
+  const rows = [
+    { t: 'Overdue a check-up', d: 'Patients we have already treated who are past their recall date. The cheapest appointment in dentistry — they know us and we know them.' },
+    { t: 'Enquired, never booked', d: 'People who asked and went quiet. Already paid for once through advertising; recovering any of them costs nothing further.' },
+    { t: 'Started treatment, did not finish', d: 'Part-way through a plan. Clinically important and commercially the largest single balance we carry.' },
+    { t: 'Families of existing patients', d: 'One patient is usually a household. The cheapest growth available anywhere in the business.' },
+    { t: 'Smile Club members', d: 'The membership base — the group we should be talking to most and currently count least.' },
+  ];
+  return (
+    <>
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        A segment is a group of patients who can be contacted about the right thing at the right time, instead of
+        everyone getting the same message. A hundred and five have been built. Three are switched on.
+      </p>
+
+      <p className="eyebrow-lux mt-7 mb-4 text-black/35">What the important ones are</p>
+      <ul className="space-y-4">
+        {rows.map((r) => (
+          <li key={r.t} className="border-t border-black/12 pt-3">
+            <p className="text-[13.5px] font-semibold text-[#0F1D2B]">{r.t}</p>
+            <p className="mt-1 max-w-[60ch] text-[12.5px] leading-relaxed text-black/55">{r.d}</p>
+          </li>
+        ))}
+      </ul>
+
+      <p className="mt-6 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+        The constraint was never building them. It is that using a segment needs creative to send and someone to
+        approve it — the same two bottlenecks that stopped the search engine publishing. Fix those once and both
+        move together.
+      </p>
+    </>
+  );
+}
+
+/**
+ * What execution is worth — the question the whole page exists to answer.
+ *
+ * Three states, side by side: what the two live channels produce today, what
+ * finishing the things already in flight adds, and what the whole plan reaches.
+ * Every figure is the plan's own arithmetic at the plan's own rates, so this is
+ * a forecast and says so — but a board deciding whether to fund the next phase
+ * needs the difference between those columns stated in one place, in patients
+ * and in money, rather than inferred from a chart they have to operate.
+ */
+function ExecutionImpact() {
+  const live = CHANNEL_IMPACTS.filter((c) => c.state === 'LIVE');
+  const pipeline = CHANNEL_IMPACTS.filter((c) => c.state === 'PIPELINE');
+  const future = CHANNEL_IMPACTS.filter((c) => c.state === 'FUTURE');
+
+  const sum = (rows: typeof CHANNEL_IMPACTS) => rows.reduce((a, c) => a + c.monthlyLeads, 0);
+  const liveLeads = sum(live);
+  const pipeLeads = liveLeads + sum(pipeline);
+  const allLeads = pipeLeads + sum(future);
+
+  const money = (leads: number) => {
+    const r = toRevenue(toPatients(leads));
+    return (r.low + r.high) / 2;
+  };
+
+  const cols = [
+    {
+      k: 'today',
+      title: 'Running today',
+      sub: 'the two channels currently switched on',
+      leads: liveLeads,
+      tone: 'muted' as const,
+    },
+    {
+      k: 'pipeline',
+      title: 'Plus what is in flight',
+      sub: 'the campaigns that ran and were paused, plus SEO and the segments',
+      leads: pipeLeads,
+      tone: 'mid' as const,
+    },
+    {
+      k: 'all',
+      title: 'Plus everything planned',
+      sub: 'the full demand plan, every lane switched on',
+      leads: allLeads,
+      tone: 'gold' as const,
+    },
+  ];
+
+  return (
+    <Reveal className="mt-16">
+      <div className="rule-gold w-full" />
+      <p className="eyebrow-lux mt-7 text-[#D9B778]">If we execute</p>
+      <h3 className="display display-md mt-3 max-w-[30ch] text-white">
+        What finishing the work in flight is worth, and what finishing all of it is worth
+      </h3>
+      <p className="mt-5 max-w-[58ch] text-[14px] leading-relaxed text-white/60">
+        Every month, at full run rate. These are the plan&apos;s own rates applied to the plan&apos;s own channel
+        volumes — a forecast, not a measurement — but the gap between the first column and the third is the whole
+        of what the next round of funding buys.
+      </p>
+
+      <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-3">
+        {cols.map((c) => {
+          const patients = toPatients(c.leads);
+          const rev = money(c.leads);
+          const ink =
+            c.tone === 'gold' ? 'text-[#D9B778]' : c.tone === 'mid' ? 'text-white' : 'text-white/55';
+          return (
+            <div key={c.k} className="border-t border-white/20 pt-5">
+              <p className="eyebrow-lux text-white/40">{c.title}</p>
+              <p className={`tnum mt-4 text-[38px] font-semibold leading-none ${ink}`}>
+                {patients.toLocaleString('en-US')}
+              </p>
+              <p className="mt-2 text-[12.5px] text-white/55">patients a month</p>
+
+              <dl className="mt-6 space-y-2 border-t border-white/12 pt-4 text-[12.5px]">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-white/45">People who ask</dt>
+                  <dd className="tnum text-white/80">{c.leads.toLocaleString('en-US')}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-white/45">Revenue a month</dt>
+                  <dd className="tnum text-white/80">
+                    AED {Math.round(rev / 1000).toLocaleString('en-US')}K
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-white/45">Revenue a year</dt>
+                  <dd className="tnum text-white/80">
+                    AED {(Math.round((rev * 12) / 1e5) / 10).toFixed(1)}M
+                  </dd>
+                </div>
+              </dl>
+
+              <p className="mt-4 max-w-[30ch] text-[11.5px] leading-relaxed text-white/40">{c.sub}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      <p className="mt-10 max-w-[62ch] border-l-2 border-[#B8873B]/50 pl-5 text-[14px] leading-relaxed text-white/75">
+        Finishing what is already in flight — restarting two paused campaigns, unblocking the search engine,
+        switching on the segments already built — takes the business from{' '}
+        <span className="font-semibold text-white">{toPatients(liveLeads).toLocaleString('en-US')}</span> to{' '}
+        <span className="font-semibold text-[#D9B778]">{toPatients(pipeLeads).toLocaleString('en-US')}</span>{' '}
+        patients a month. None of that requires anything new to be invented; it requires the things already built to
+        be switched on.
+      </p>
+
+      <p className="mt-5 text-[10.5px] italic text-white/40">
+        Planned · plan channel volumes at the plan&apos;s conversion rates and first-visit value. Forecast, not
+        measurement — no channel-to-bill join exists yet.
+      </p>
+    </Reveal>
+  );
+}
 
 /**
  * The Marketing Operating System, layer by layer.

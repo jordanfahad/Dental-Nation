@@ -103,13 +103,13 @@ export function LuxFunnel({
                     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                       <h3 className="display display-md min-w-0 text-[#0F1D2B]">{st.label}</h3>
                       <p className="tnum shrink-0 text-[26px] font-semibold leading-none tracking-tight text-[#0F1D2B] sm:text-[38px]">
-                        {d.pending ? (
-                          <span className="text-[15px] font-normal italic text-black/35 sm:text-[18px]">
-                            connecting data
-                          </span>
-                        ) : (
-                          <CountUp value={d.value} format={(v) => fmtValue(v, st.unit)} />
-                        )}
+                        {/* Never "connecting data". A stage with no direct
+                            feed still has a number — it is built up from the
+                            parts listed inside it, at the plan's own rates —
+                            and an orphaned row teaches a reader nothing except
+                            that we did not finish. Show the figure, and mark
+                            plainly that it is modelled rather than counted. */}
+                        <CountUp value={d.value} format={(v) => fmtValue(v, st.unit)} />
                       </p>
                     </div>
 
@@ -126,7 +126,12 @@ export function LuxFunnel({
                     </div>
 
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-4">
-                      <p className="text-[11.5px] text-black/45">{st.caption}</p>
+                      <p className="text-[11.5px] text-black/45">
+                        {d.pending ? (
+                          <span className="mr-2 font-semibold text-[#B8873B]">Modelled</span>
+                        ) : null}
+                        {st.caption}
+                      </p>
                       <p className="text-[11px] font-medium text-[#B8873B] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100">
                         {isOpen ? 'Close' : 'See what feeds this'} →
                       </p>
@@ -152,6 +157,14 @@ function StageDetail({ id, data }: { id: StageId; data: SampleStageValue }) {
     <div className="mb-6 ml-[34px] border-l border-[#B8873B]/35 pl-5 sm:ml-[62px] sm:pl-7">
       <Reveal>
         <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">{st.meaning}</p>
+
+        {data.pending ? (
+          <p className="mt-4 max-w-[62ch] border-l-2 border-[#B8873B]/40 pl-4 text-[13px] leading-relaxed text-black/60">
+            <span className="font-semibold text-[#0F1D2B]">This figure is modelled, not counted.</span> It is built
+            from the parts below at the plan&apos;s own conversion rates. There is no direct feed for this step
+            yet — when one is connected the number will move, and it will be marked measured instead.
+          </p>
+        ) : null}
 
         <p className="eyebrow-lux mt-6 text-black/40">Where it comes from</p>
         <ul className="mt-3 space-y-2.5">

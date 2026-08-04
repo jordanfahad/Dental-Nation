@@ -25,7 +25,7 @@ export interface SampleStageValue {
   series: { month: string; value: number }[];
   /** Where this stage's volume came from, this period. */
   channels: { name: string; value: number }[];
-  /** true → this stage has no feed yet and renders an honest "connecting data" state. */
+  /** true → no direct feed yet; the value is modelled from the parts below and is labelled as modelled, never hidden. */
   pending?: boolean;
 }
 
