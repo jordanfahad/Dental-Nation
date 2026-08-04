@@ -49,6 +49,15 @@ export interface Plate {
    *             /i/<token>/plate/<id>, which validates the token first.
    */
   access: 'public' | 'gated';
+  /**
+   * Where clicking the plate takes you — the live thing, not the image.
+   *
+   * A screenshot answers "does it exist". A screenshot you can click answers
+   * "can I go and use it", which is a different and much better question. Every
+   * destination here opens without a login: public pages, or the read-only
+   * board view of the dashboard.
+   */
+  openHref?: string;
   note?: string;
 }
 
@@ -66,6 +75,7 @@ const WEBSITE: Plate[] = [
     measured: { factId: 'site.urls' },
     belongsTo: 'website',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en',
   },
   {
     id: 'site-services',
@@ -79,6 +89,7 @@ const WEBSITE: Plate[] = [
     measured: { factId: 'site.urls' },
     belongsTo: 'website',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/services',
     note: '26 English service pages, 52 including Arabic.',
   },
   {
@@ -93,6 +104,7 @@ const WEBSITE: Plate[] = [
     measured: 'usage not measured',
     belongsTo: 'website',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/services/dental-implants',
   },
   {
     id: 'site-aligners',
@@ -106,6 +118,7 @@ const WEBSITE: Plate[] = [
     measured: { factId: 'ortho.median' },
     belongsTo: 'website',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/services/clear-aligners',
   },
   {
     id: 'site-emergency',
@@ -119,6 +132,7 @@ const WEBSITE: Plate[] = [
     measured: 'usage not measured',
     belongsTo: 'website',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/services/24-7-emergency-dental-care',
   },
   {
     id: 'site-clinics',
@@ -132,6 +146,7 @@ const WEBSITE: Plate[] = [
     measured: 'usage not measured',
     belongsTo: 'website',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/clinics',
   },
   {
     id: 'site-tosun',
@@ -145,6 +160,7 @@ const WEBSITE: Plate[] = [
     measured: 'usage not measured',
     belongsTo: 'website',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/clinics/dr-tosun',
   },
   {
     id: 'site-amc',
@@ -158,6 +174,7 @@ const WEBSITE: Plate[] = [
     measured: 'usage not measured',
     belongsTo: 'website',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/clinics/amc',
     note: 'Al Maher has no channel data source yet — its practice system is not synced, so nothing on this page is measured for it.',
   },
   {
@@ -172,6 +189,7 @@ const WEBSITE: Plate[] = [
     measured: 'usage not measured',
     belongsTo: 'website',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/dentists',
   },
   {
     id: 'site-blog',
@@ -185,6 +203,7 @@ const WEBSITE: Plate[] = [
     measured: { factId: 'organic.published_week' },
     belongsTo: 'website',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/blog',
     note: 'Ten posts. Publishing has been stalled since 12 June against a target of four a week.',
   },
   {
@@ -199,6 +218,7 @@ const WEBSITE: Plate[] = [
     measured: { factId: 'widget.pass_pct' },
     belongsTo: 'website',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/contact',
   },
 ];
 
@@ -216,6 +236,7 @@ const PRODUCTS: Plate[] = [
     measured: 'usage not measured',
     belongsTo: 'products',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/glow-up',
     note: 'Advertised at AED 1,699 for a 60-minute laser session.',
   },
   {
@@ -230,6 +251,7 @@ const PRODUCTS: Plate[] = [
     measured: 'usage not measured',
     belongsTo: 'products',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/sos',
   },
   {
     id: 'product-scan',
@@ -243,6 +265,7 @@ const PRODUCTS: Plate[] = [
     measured: { factId: 'ortho.median' },
     belongsTo: 'products',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/scan',
   },
   {
     id: 'product-first-look',
@@ -256,6 +279,7 @@ const PRODUCTS: Plate[] = [
     measured: 'usage not measured',
     belongsTo: 'products',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/first-look',
   },
   {
     id: 'product-plan',
@@ -269,6 +293,7 @@ const PRODUCTS: Plate[] = [
     measured: { factId: 'ortho.median' },
     belongsTo: 'products',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/plan',
   },
   {
     id: 'site-journey-align',
@@ -282,6 +307,7 @@ const PRODUCTS: Plate[] = [
     measured: { factId: 'ortho.median' },
     belongsTo: 'products',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/care-journeys/align',
     note: 'The care-journeys index page itself returns a 404 while these child pages resolve. Found by our own monitoring; on the fix list.',
   },
   {
@@ -296,6 +322,7 @@ const PRODUCTS: Plate[] = [
     measured: 'usage not measured',
     belongsTo: 'products',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/care-journeys/restore',
   },
   {
     id: 'product-concierge',
@@ -309,6 +336,7 @@ const PRODUCTS: Plate[] = [
     measured: 'usage not measured',
     belongsTo: 'products',
     access: 'public',
+    openHref: 'https://dn-concierge.zavisinternaltools.in/en',
   },
   {
     id: 'product-smile-club',
@@ -322,6 +350,7 @@ const PRODUCTS: Plate[] = [
     measured: { factId: 'smileclub.price_year' },
     belongsTo: 'products',
     access: 'public',
+    openHref: 'https://smileclub.dentalnation.com/en/smile-club',
     note: 'Live on its own subdomain. Members are not yet counted anywhere, so the number of members is the one thing this page cannot tell you.',
   },
   {
@@ -336,6 +365,7 @@ const PRODUCTS: Plate[] = [
     measured: 'usage not measured',
     belongsTo: 'products',
     access: 'public',
+    openHref: 'https://www.dentalnation.com/en/care-journeys/family',
   },
 ];
 
@@ -357,6 +387,7 @@ const DASHBOARD: Plate[] = [
     measured: { factId: 'sync.sources' },
     belongsTo: 'dashboard',
     access: 'gated',
+    openHref: 'https://dental-nation-one.vercel.app/share/growth/9b9ef177-3493-43e3-89df-3e072d69230d',
     note: 'WhatsApp and patient management are live in it. The voice agent is built and still in R&D.',
   },
   {
@@ -371,6 +402,7 @@ const DASHBOARD: Plate[] = [
     measured: { factId: 'contentos.runs' },
     belongsTo: 'dashboard',
     access: 'gated',
+    openHref: 'https://contentos.zavisinternaltools.in/dental-nation/runs',
     note: 'Sixty runs active, nothing in the backlog. This is the machine behind the search strategy, mid-production.',
   },
   {
@@ -385,6 +417,7 @@ const DASHBOARD: Plate[] = [
     measured: { factId: 'crm.conversations' },
     belongsTo: 'dashboard',
     access: 'gated',
+    openHref: 'https://dental-nation-one.vercel.app/share/growth/9b9ef177-3493-43e3-89df-3e072d69230d',
   },
   {
     id: 'dashboard-smileclub',
@@ -398,6 +431,7 @@ const DASHBOARD: Plate[] = [
     measured: { factId: 'smileclub.price_year' },
     belongsTo: 'dashboard',
     access: 'gated',
+    openHref: 'https://dental-nation-one.vercel.app/share/growth/9b9ef177-3493-43e3-89df-3e072d69230d',
   },
   {
     id: 'dashboard-demand',
@@ -411,6 +445,7 @@ const DASHBOARD: Plate[] = [
     measured: 'usage not measured',
     belongsTo: 'dashboard',
     access: 'gated',
+    openHref: 'https://dental-nation-one.vercel.app/share/growth/9b9ef177-3493-43e3-89df-3e072d69230d',
   },
   {
     id: 'dashboard-funnel',
@@ -424,6 +459,7 @@ const DASHBOARD: Plate[] = [
     measured: { factId: 'ingest.runs' },
     belongsTo: 'dashboard',
     access: 'gated',
+    openHref: 'https://dental-nation-one.vercel.app/share/growth/9b9ef177-3493-43e3-89df-3e072d69230d',
   },
   {
     id: 'dashboard-engine',
@@ -437,6 +473,7 @@ const DASHBOARD: Plate[] = [
     measured: { factId: 'share.links' },
     belongsTo: 'dashboard',
     access: 'gated',
+    openHref: 'https://dental-nation-one.vercel.app/share/growth/9b9ef177-3493-43e3-89df-3e072d69230d',
   },
 ];
 

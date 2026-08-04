@@ -36,19 +36,52 @@ export function LuxPlate({
 
   return (
     <figure className="w-[280px] shrink-0 sm:w-[380px]">
-      <div
-        className={`overflow-hidden rounded-[2px] border ${dark ? 'border-white/15' : 'border-black/10'}`}
-      >
-        <img
-          src={plateSrc(p, token)}
-          width={p.w}
-          height={p.h}
-          alt={`Screenshot of ${p.routeLabel}`}
-          loading="lazy"
-          decoding="async"
-          className="block h-auto w-full"
-        />
-      </div>
+      {/* The plate is the door. A screenshot answers "does it exist"; a
+          screenshot you can click answers "can I go and use it", which is the
+          question a board member is actually asking. Every destination opens
+          without a login. */}
+      {p.openHref ? (
+        <a
+          href={p.openHref}
+          target="_blank"
+          rel="noreferrer"
+          className={`focusable group/plate block overflow-hidden rounded-[2px] border transition-colors ${
+            dark ? 'border-white/15 hover:border-[#D9B778]' : 'border-black/10 hover:border-[#B8873B]'
+          }`}
+        >
+          <img
+            src={plateSrc(p, token)}
+            width={p.w}
+            height={p.h}
+            alt={`Screenshot of ${p.routeLabel} — opens the live page`}
+            loading="lazy"
+            decoding="async"
+            className="block h-auto w-full transition-transform duration-500 group-hover/plate:scale-[1.02]"
+          />
+          <span
+            className={`flex items-center justify-between px-3 py-2 text-[11px] font-medium ${
+              dark ? 'bg-white/8 text-[#D9B778]' : 'bg-black/4 text-[#B8873B]'
+            }`}
+          >
+            Open it live — no login
+            <span aria-hidden>↗</span>
+          </span>
+        </a>
+      ) : (
+        <div
+          className={`overflow-hidden rounded-[2px] border ${dark ? 'border-white/15' : 'border-black/10'}`}
+        >
+          <img
+            src={plateSrc(p, token)}
+            width={p.w}
+            height={p.h}
+            alt={`Screenshot of ${p.routeLabel}`}
+            loading="lazy"
+            decoding="async"
+            className="block h-auto w-full"
+          />
+        </div>
+      )}
 
       <figcaption className="mt-3">
         <dl className="space-y-1">

@@ -122,7 +122,7 @@ export function LuxViewer({
             arrives. A reader who stops here has still had the answer. */}
         <Reveal className="mt-16 grid gap-x-10 gap-y-12 sm:grid-cols-3" stagger>
           <Figure value={10} label="systems live today that did not exist a year ago" gold />
-          <Figure value={15} label="months of build effort, run in parallel" />
+          <Figure value={9} label="months from the first campaign to today" />
           <Figure value={128} label="pages live on the website, in English and Arabic" />
         </Reveal>
 
@@ -561,20 +561,8 @@ const ESTATE_ROWS: LedgerRow[] = [
     state: 'LIVE',
     owner: 'Zavis',
     buildTime: 'build.marketing_os',
-    detail: (
-      <>
-        <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-          The layer underneath everything else. It takes spend, enquiries, bookings and billed revenue from nineteen
-          separate places and reconciles them into one daily picture, refreshed every fifteen minutes. Patient
-          communication runs through it and patient-management workflows sit inside it.
-        </p>
-        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
-          It is owned, not rented. If the vendor relationship ended tomorrow the infrastructure and the data stay
-          with the group — which is the difference between an asset and a subscription. A voice agent is built and
-          still in testing.
-        </p>
-      </>
-    ),
+    link: { href: 'https://contentos.zavisinternaltools.in/dental-nation/runs', label: 'Open the Content OS' },
+    detail: <MarketingOsLayers />,
   },
   {
     id: 'crm',
@@ -718,6 +706,7 @@ const ESTATE_ROWS: LedgerRow[] = [
     state: 'LIVE',
     owner: 'In-house',
     buildTime: 'build.creative_desk',
+    link: { href: 'https://creative-desk.vercel.app', label: 'Open the creative desk' },
     detail: (
       <>
         <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
@@ -792,16 +781,17 @@ const ESTATE_ROWS: LedgerRow[] = [
   {
     id: 'effort',
     label: 'What it took to build all this',
-    caption: 'roughly fifteen months of work, run in parallel',
-    figure: { factId: 'build.total' },
+    caption: 'nine months from a standing start, everything running in parallel',
+    figure: { factId: 'build.elapsed' },
     bar: 1,
     state: 'DELIVERED',
     detail: (
       <>
         <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-          Six months on the website, two and a half on the Marketing Operating System, two on the CRM and its
-          segments, and the rest scaled by relative scope. They overlapped in calendar time, so this is a measure of
-          work done rather than of how long it took to arrive.
+          Nine months, from the first campaign on 24 November 2025 to today. Inside that: six months on the
+          website, two and a half on the Marketing Operating System, two on the CRM and its segments, and the rest
+          scaled by relative scope. They overlapped — the estate was built in parallel, not one piece after
+          another, which is why nine months of calendar time contains more than nine months of work.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
           These are considered estimates, not timesheets — nobody logged hours against any of it. An hour-level
@@ -811,6 +801,77 @@ const ESTATE_ROWS: LedgerRow[] = [
     ),
   },
 ];
+
+/**
+ * The Marketing Operating System, layer by layer.
+ *
+ * It is not one thing, which is exactly why it is hard to explain and easy to
+ * dismiss. Five layers, each answering a different question, and a governed
+ * workflow running through all of them. The point of listing them is that a
+ * board member can see it is an operating model rather than a piece of
+ * software someone bought.
+ */
+function MarketingOsLayers() {
+  const layers = [
+    {
+      n: '01',
+      t: 'Strategy and brand',
+      d: 'What Dental Nation stands for and how it speaks — premium but accessible, clinically responsible, booking always the priority.',
+    },
+    {
+      n: '02',
+      t: 'One master record per topic',
+      d: 'Every treatment, offer, dentist and clinic has a single approved version with an owner, a reviewer, an effective date and a review date — instead of four conflicting copies across the website, a deck and a campaign.',
+    },
+    {
+      n: '03',
+      t: 'Production',
+      d: 'Turning clinical and commercial source material into page copy, decks, briefs and assets in the group’s own voice, at volume.',
+    },
+    {
+      n: '04',
+      t: 'Delivery',
+      d: 'The same approved record feeds the website, booking journeys, offers, Smile Club, the Media Centre, social and internal presentations.',
+    },
+    {
+      n: '05',
+      t: 'Governance and measurement',
+      d: 'Nothing is finished because a file was delivered. Six approval gates — clinical, commercial, operations, legal, brand and technical — then publishing checks, measurement and a scheduled refresh.',
+    },
+  ];
+  return (
+    <>
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        The layer underneath everything else. It takes spend, enquiries, bookings and billed revenue from nineteen
+        separate places and reconciles them into one daily picture, refreshed every fifteen minutes. Patient
+        communication runs through it and patient-management workflows sit inside it.
+      </p>
+      <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+        It is owned, not rented. If the vendor relationship ended tomorrow the infrastructure and the data stay with
+        the group — the difference between an asset and a subscription. A voice agent is built and still in testing.
+      </p>
+
+      <p className="eyebrow-lux mt-7 mb-4 text-black/35">The five layers</p>
+      <ol className="grid gap-4 sm:grid-cols-2">
+        {layers.map((l) => (
+          <li key={l.n} className="border-t border-black/12 pt-3">
+            <div className="flex items-baseline gap-3">
+              <span className="tnum eyebrow-lux text-[#B8873B]">{l.n}</span>
+              <span className="text-[13.5px] font-semibold text-[#0F1D2B]">{l.t}</span>
+            </div>
+            <p className="mt-1.5 pl-[34px] text-[12.5px] leading-relaxed text-black/55">{l.d}</p>
+          </li>
+        ))}
+      </ol>
+
+      <p className="mt-6 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+        A twelve-step workflow runs through all five, from intake and source validation to clinical review,
+        publishing checks and a scheduled refresh — so a page that goes stale is caught by the system rather than by
+        a patient.
+      </p>
+    </>
+  );
+}
 
 /**
  * How the booking watchdog works, drawn rather than described.
