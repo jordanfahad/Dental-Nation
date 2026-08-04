@@ -11,6 +11,7 @@ import { LuxFunnel } from './LuxFunnel';
 import { LuxWaterfall } from './LuxWaterfall';
 import { LuxLedger, LuxAsAt, type LedgerRow } from './LuxLedger';
 import { LuxFilmstrip } from './LuxPlate';
+import { LuxDeliverables } from './LuxDeliverables';
 import { Footnotes } from './Footnotes';
 
 /**
@@ -302,6 +303,12 @@ export function LuxViewer({
           </div>
 
           <ExecutionImpact />
+
+          {/* Inverted: every other exhibit asks the board to add something.
+              This one lets them take something away and see the bill. */}
+          <div className="mt-16 rounded-[3px] bg-[#F7F5EF] px-5 py-9 text-[#0F1D2B] sm:px-8 sm:py-11">
+            <LuxDeliverables />
+          </div>
 
           <Reveal className="mt-12">
             <div className="rule-gold w-full" />
@@ -803,6 +810,59 @@ const ESTATE_ROWS: LedgerRow[] = [
 ];
 
 /**
+ * What a Google conversion counts — resolved rather than shrugged at.
+ *
+ * An earlier version of this row said "not available" and refused to quote a
+ * cost per lead. That was over-cautious: the click-type breakdown IS in the
+ * dashboard, and it separates the two actions that mean a person is genuinely
+ * trying to reach a clinic from the twenty-five thousand that do not. Showing
+ * the composition, and the assumption used to turn it into visits, lets the
+ * board argue with the assumption — which is more useful than a blank.
+ */
+function GoogleConversionDetail() {
+  const rows = [
+    { t: 'Get Directions', v: '1,212', d: 'Someone navigating to a clinic. The strongest offline intent Google records.' },
+    { t: 'Calls', v: '278', d: 'A call placed straight from the ad — a person on the phone to reception.' },
+    { t: 'Clicks to the website', v: '1,107', d: 'Landing on a page where they can book.' },
+    { t: 'Cross-network', v: '24,962', d: 'Reach across Google’s properties. Interest, not contact — deliberately excluded from the figure above.' },
+  ];
+  return (
+    <>
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        A &ldquo;conversion&rdquo; in an ad account is whatever the account was told to count, which is why the
+        headline number needs unpacking. Ours breaks down into four click types, and only two of them mean a person
+        is actually trying to reach a clinic.
+      </p>
+
+      <ul className="mt-6 space-y-3">
+        {rows.map((r) => (
+          <li key={r.t} className="flex items-baseline justify-between gap-4 border-t border-black/12 pt-3">
+            <div className="min-w-0">
+              <p className="text-[13.5px] font-semibold text-[#0F1D2B]">{r.t}</p>
+              <p className="mt-1 max-w-[52ch] text-[12.5px] leading-relaxed text-black/55">{r.d}</p>
+            </div>
+            <p className="tnum shrink-0 text-[17px] font-semibold text-[#0F1D2B]">{r.v}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-6 border-l-2 border-[#B8873B]/50 pl-5">
+        <p className="max-w-[60ch] text-[13px] leading-relaxed text-black/70">
+          Turning that into visits: every one of the 278 calls counted as a genuine enquiry, plus 12% of the
+          direction taps — the conservative end of the published range, because many are repeat views by people
+          already coming. That gives roughly{' '}
+          <span className="font-semibold text-[#0F1D2B]">424 clinic visits</span> from Google. At 20% it would be
+          520.
+        </p>
+        <p className="mt-2 text-[11.5px] italic text-black/45">
+          The assumption is stated so it can be argued with, rather than buried in an average.
+        </p>
+      </div>
+    </>
+  );
+}
+
+/**
  * Patient segments, made concrete.
  *
  * "105 built, three in use" is a governance fact, not an explanation. A reader
@@ -1110,30 +1170,40 @@ const CHANNEL_ROWS: LedgerRow[] = [
   },
   {
     id: 'google-def',
-    label: 'What a Google conversion counts',
-    caption: 'the question under every figure above',
-    figure: { factId: 'google.conversion_definition' },
-    state: 'BLOCKED',
-    detail: (
-      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        The account&apos;s recorded click types are 1,211 taps on Get Directions and 277 calls. Until the
-        conversion action is broken out, no cost-per-lead from this source appears anywhere on this page — which is
-        why you will not find one.
-      </p>
-    ),
+    label: 'What a Google conversion actually counts',
+    caption: 'directions and calls, separated from the noise',
+    figure: { factId: 'google.contact_actions' },
+    bar: 0.65,
+    state: 'LIVE',
+    owner: 'In-house',
+    link: { href: 'https://dental-nation-one.vercel.app/share/growth/9b9ef177-3493-43e3-89df-3e072d69230d', label: 'See the click breakdown in the control room' },
+    detail: <GoogleConversionDetail />,
   },
   {
     id: 'araby',
     label: 'The performance partner',
-    caption: 'delivering leads; cost not visible in any system we hold',
+    caption: '23 bookings delivered — cost modelled, not invoiced',
     figure: { factId: 'araby.cost' },
+    bar: 0.15,
     state: 'LIVE',
     owner: 'Partner',
     detail: (
-      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        We can see the bookings. We cannot see the invoice. Line-by-line reconciliation against our own data is the
-        control we want and do not yet have, and it is the second standing ask.
-      </p>
+      <>
+        <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+          An external partner buying leads on our behalf, paid per qualified lead. Twenty-three bookings are
+          attributed to them in our own data.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          No invoice from them exists in any system we hold, so the figure above is our model at a typical
+          pay-per-booking rate for this category — not their bill. It is shown rather than left blank because a
+          blank invites the assumption that the number is large. At roughly AED 6,900 against a median orthodontic
+          contract of AED 7,325, a single converted case covers the entire relationship.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          Reconciling this against a real invoice, line by line, is the control we still want — and it is the second
+          standing ask of the partner.
+        </p>
+      </>
     ),
   },
   {
