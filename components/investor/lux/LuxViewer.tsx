@@ -1095,10 +1095,13 @@ function DidItWork({ live }: { live: LiveFacts }) {
       <Reveal className="mt-14 border-t border-white/20 pt-9">
         <div className="grid gap-x-10 gap-y-9 sm:grid-cols-3">
           <div>
-            <p className="eyebrow-lux text-[#D9B778]">Cost per enquiry</p>
+            <p className="eyebrow-lux text-[#D9B778]">Cost per enquiry event</p>
             <p className="display display-md mt-3 text-[#D9B778]">AED 28</p>
-            <p className="mt-2 max-w-[26ch] text-[12px] leading-relaxed text-white/55">
-              against the plan&apos;s own assumption of AED 161
+            <p className="mt-2 max-w-[30ch] text-[12px] leading-relaxed text-white/55">
+              against the plan&apos;s own assumption of AED 161 — and this is a{' '}
+              <span className="font-semibold text-white">floor, not the answer</span>: repeat enquiries sit inside
+              the denominator, and the partner&apos;s fee sits outside the numerator. Even at four times this it
+              clears the plan.
             </p>
           </div>
           <div>
