@@ -26,10 +26,11 @@ export default async function BoardReportAdminPage({
   searchParams: Promise<{ preset?: string; from?: string; to?: string; view?: string }>;
 }) {
   const sp = await searchParams;
-  const [role, growthLinks, handoverLinks, manual, h] = await Promise.all([
+  const [role, growthLinks, handoverLinks, investorLinks, manual, h] = await Promise.all([
     currentRole(),
     listShareLinks('growth'),
     listShareLinks('handover'),
+    listShareLinks('funnel'),
     getManualMetrics(),
     headers(),
   ]);
@@ -75,6 +76,15 @@ export default async function BoardReportAdminPage({
             title="Handover links (Mr. Akbar only)"
             blurb="A separate token for the leave handover, revocable independently of the board link. Not for board circulation — it references vendor and commercial matters."
           />
+          <div className="lg:col-span-2">
+            <ShareAdmin
+              scope="funnel"
+              links={investorLinks}
+              origin={origin}
+              title="Investor links — how the growth machine works"
+              blurb="One link per investor or board member, so each can be tracked and switched off on its own. Opens without a login, carries aggregate figures only, and the screenshots inside it stop resolving the moment the link is revoked. Give a different link to each recipient rather than forwarding one."
+            />
+          </div>
           {!showHandover ? (
             <div className="lg:col-span-2">
               <ManualMetricsForm existing={existing} />

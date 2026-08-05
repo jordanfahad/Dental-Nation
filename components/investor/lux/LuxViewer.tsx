@@ -13,6 +13,7 @@ import { LuxLedger, LuxAsAt, type LedgerRow } from './LuxLedger';
 import { LuxFilmstrip } from './LuxPlate';
 import { LuxDeliverables } from './LuxDeliverables';
 import { LuxIndex, LuxDiagram } from './LuxIndex';
+import { LuxCoverArt } from './LuxCover';
 import { Footnotes } from './Footnotes';
 
 /**
@@ -98,8 +99,9 @@ export function LuxViewer({
       </div>
 
       {/* ══ ACT I ════════════════════════════════════════════════════════ */}
-      <section className="act-dark">
-        <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 sm:py-32">
+      <section className="act-dark relative overflow-hidden">
+        <LuxCoverArt />
+        <div className="relative mx-auto max-w-[1100px] px-5 py-24 sm:px-8 sm:py-36">
           <Reveal>
             <p className="eyebrow-lux text-[#D9B778]">Dental Nation</p>
             <h1 className="display display-xl mt-6 max-w-[14ch] text-white">How the growth machine works</h1>
