@@ -1013,14 +1013,16 @@ function TheTwoObjections() {
             leaks is how marketing money disappears.
           </p>
           <p className="mt-3 max-w-[46ch] text-[13.5px] leading-relaxed text-black/65">
-            The efficiency case is now measured, not asserted:{' '}
-            <span className="font-semibold text-[#0F1D2B]">AED 28 per enquiry</span> against the plan&apos;s own
-            assumption of AED 161. Even if efficiency halved twice over at scale, the plan still clears its own
-            model.
+            We will not pretend the efficiency case is proven. Google spend against the conversions Google is
+            credited with runs near{' '}
+            <span className="font-semibold text-[#0F1D2B]">AED 362</span>, above the plan&apos;s AED 161. What is
+            measured is that paid produces 46% of conversions from 33% of visits, so paid traffic converts at
+            roughly twice the rate of everything else.
           </p>
           <p className="mt-3 max-w-[46ch] text-[13px] leading-relaxed text-black/55">
-            And it does not need to be committed at once. Released in tranches against the checkpoints below, the
-            downside on any single tranche is one quarter of media, not a year of it.
+            Which is exactly why it should be released in tranches rather than committed at once. The first
+            tranche buys the channel-level measurement that settles the argument, and the downside on it is one
+            quarter of media rather than a year of it.
           </p>
         </div>
 
@@ -1046,9 +1048,10 @@ function TheTwoObjections() {
       </div>
 
       <p className="mt-9 max-w-[64ch] border-l-2 border-[#B8873B]/50 pl-5 text-[13.5px] leading-relaxed text-black/70">
-        The honest summary: the machine is built and the unit economics are better than the plan assumed. What has
-        not been proved is that they hold at forty times the volume, which is exactly what a tranched release,
-        measured against the enquiry cost above, is designed to find out early and cheaply.
+        The honest summary: the machine is built, the conversion behaviour is good, and the unit economics are NOT
+        yet proven either way. Anyone claiming otherwise from this data is reading it wrong. A tranched release,
+        with channel-level cost measurement funded first, is how that gets settled cheaply rather than argued
+        about.
       </p>
     </Reveal>
   );
@@ -1078,7 +1081,7 @@ function DidItWork({ live }: { live: LiveFacts }) {
     { n: '01', t: 'They saw the ads', v: '1,490', d: 'contact actions on Google, 1,212 taps for directions, 278 calls placed from an ad' },
     { n: '02', t: 'They came to the site', v: sessions.toLocaleString('en-US'), d: `visits, ${newUsers.toLocaleString('en-US')} by people who had never been before` },
     { n: '03', t: 'They opened the booking widget', v: widget.toLocaleString('en-US'), d: 'widget opens, and 89% of those who started choosing a visit went on to pick a treatment' },
-    { n: '04', t: 'They asked for treatment', v: leads.toLocaleString('en-US'), d: 'enquiry events in the last 28 days. Repeats from one person are counted separately' },
+    { n: '04', t: 'They asked on the website', v: leads.toLocaleString('en-US'), d: 'website enquiry events in 28 days. Not the CRM figure, and repeats from one person count separately' },
   ];
 
   return (
@@ -1110,13 +1113,12 @@ function DidItWork({ live }: { live: LiveFacts }) {
       <Reveal className="mt-14 border-t border-white/20 pt-9">
         <div className="grid gap-x-10 gap-y-9 sm:grid-cols-3">
           <div>
-            <p className="eyebrow-lux text-[#D9B778]">Cost per enquiry event</p>
-            <p className="display display-md mt-3 text-[#D9B778]">AED 28</p>
+            <p className="eyebrow-lux text-white/40">Cost per enquiry</p>
+            <p className="display display-md mt-3 text-white/45">not yet provable</p>
             <p className="mt-2 max-w-[30ch] text-[12px] leading-relaxed text-white/55">
-              against the plan&apos;s own assumption of AED 161, and this is a{' '}
-              <span className="font-semibold text-white">floor, not the answer</span>: repeat enquiries sit inside
-              the denominator, and the partner&apos;s fee sits outside the numerator. Even at four times this it
-              clears the plan.
+              Google spend against the conversions Google is credited with is roughly{' '}
+              <span className="font-semibold text-white">AED 362</span>, above the plan&apos;s AED 161. The clean
+              figure needs enquiries split by channel, which is not yet recorded.
             </p>
           </div>
           <div>
