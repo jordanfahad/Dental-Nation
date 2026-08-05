@@ -548,6 +548,7 @@ const ESTATE_ROWS: LedgerRow[] = [
     id: 'website',
     plates: ['site-home', 'site-services', 'site-implants', 'site-aligners', 'site-emergency', 'site-clinics', 'site-tosun', 'site-amc', 'site-dentists', 'site-blog', 'site-contact'],
     label: 'The website',
+    unit: 'pages live, English and Arabic',
     caption: 'the front door — every advert we run points here',
     figure: { factId: 'site.urls' },
     bar: 1,
@@ -594,6 +595,7 @@ const ESTATE_ROWS: LedgerRow[] = [
   {
     id: 'marketing-os',
     label: 'The Marketing Operating System',
+    unit: 'live data sources feeding it',
     caption: 'owned infrastructure, not rented software',
     figure: { factId: 'sync.sources' },
     bar: 1,
@@ -617,6 +619,7 @@ const ESTATE_ROWS: LedgerRow[] = [
     id: 'crm',
     plates: ['dashboard-crm'],
     label: 'Patient conversations, in one place',
+    unit: 'patient conversations handled',
     caption: 'four WhatsApp numbers and Instagram, joined up',
     figure: { factId: 'crm.conversations' },
     bar: 1,
@@ -642,6 +645,7 @@ const ESTATE_ROWS: LedgerRow[] = [
     id: 'dashboard',
     plates: ['dashboard-funnel', 'dashboard-engine', 'dashboard-demand'],
     label: 'The control room',
+    unit: 'automatic collections, one every 15 minutes',
     caption: 'one screen showing the whole business, updated every fifteen minutes',
     figure: { factId: 'ingest.runs' },
     bar: 1,
@@ -688,6 +692,7 @@ const ESTATE_ROWS: LedgerRow[] = [
     id: 'seo',
     plates: ['dashboard-contentos', 'site-blog'],
     label: 'The search engine, and the machine that feeds it',
+    unit: 'articles in production right now',
     caption: 'sixty articles in production right now, nothing in the backlog',
     figure: { factId: 'contentos.runs' },
     bar: 1,
@@ -714,6 +719,7 @@ const ESTATE_ROWS: LedgerRow[] = [
     id: 'concierge',
     plates: ['product-concierge'],
     label: 'The patient concierge',
+    unit: 'guided booking, live',
     caption: 'a guided way in, instead of a form to fill in',
     figure: { text: 'Live' },
     bar: 0.85,
@@ -732,6 +738,7 @@ const ESTATE_ROWS: LedgerRow[] = [
     id: 'smileclub',
     plates: ['product-smile-club', 'dashboard-smileclub'],
     label: 'Smile Club',
+    unit: 'a year, or AED 69 a month',
     caption: 'a paid membership — the only recurring revenue in the group',
     figure: { factId: 'smileclub.price_year' },
     bar: 0.8,
@@ -756,6 +763,7 @@ const ESTATE_ROWS: LedgerRow[] = [
   {
     id: 'creative',
     label: 'The creative desk',
+    unit: 'in-house, no agency',
     caption: 'adverts produced in-house instead of by an agency',
     figure: { text: 'Live' },
     bar: 0.7,
@@ -779,6 +787,7 @@ const ESTATE_ROWS: LedgerRow[] = [
   {
     id: 'widget',
     label: 'The booking watchdog',
+    unit: 'of checks found patients could book',
     caption: 'checks around the clock that a patient can actually book',
     figure: { factId: 'widget.pass_pct' },
     bar: 0.975,
@@ -791,6 +800,7 @@ const ESTATE_ROWS: LedgerRow[] = [
   {
     id: 'segments',
     label: 'Patient segments',
+    unit: 'segments switched on, of 105 built',
     caption: '105 built, three switched on against a target of ten',
     figure: { factId: 'mos.segments_used' },
     bar: 0.3,
@@ -803,6 +813,7 @@ const ESTATE_ROWS: LedgerRow[] = [
   {
     id: 'approvals',
     label: 'The approval queue',
+    unit: 'items approved, of 7 waiting',
     caption: 'seven items waiting, none approved, nobody named to review them',
     figure: { factId: 'mos.approvals_pending' },
     bar: 0,
@@ -819,6 +830,7 @@ const ESTATE_ROWS: LedgerRow[] = [
   {
     id: 'kpis',
     label: 'The measurement layer',
+    unit: 'measures with real numbers, of 52',
     caption: '52 measures defined, twelve with real numbers behind them',
     figure: { factId: 'mos.kpis_measured' },
     bar: 12 / 52,
@@ -835,6 +847,7 @@ const ESTATE_ROWS: LedgerRow[] = [
   {
     id: 'projects',
     label: 'The project register',
+    unit: 'projects in flight, each with an owner',
     caption: 'eleven projects in flight, each with a named owner',
     figure: { factId: 'projects.inflight' },
     bar: 0.55,
@@ -844,6 +857,7 @@ const ESTATE_ROWS: LedgerRow[] = [
   {
     id: 'effort',
     label: 'What it took to build all this',
+    unit: 'months from first campaign to today',
     caption: 'nine months from a standing start, everything running in parallel',
     figure: { factId: 'build.elapsed' },
     bar: 1,
@@ -1049,7 +1063,7 @@ function DidItWork({ live }: { live: LiveFacts }) {
     { n: '01', t: 'They saw the ads', v: '1,490', d: 'contact actions on Google — 1,212 taps for directions, 278 calls placed from an ad' },
     { n: '02', t: 'They came to the site', v: sessions.toLocaleString('en-US'), d: `visits — ${newUsers.toLocaleString('en-US')} by people who had never been before` },
     { n: '03', t: 'They opened the booking widget', v: widget.toLocaleString('en-US'), d: 'widget opens — and 89% of those who started choosing a visit went on to pick a treatment' },
-    { n: '04', t: 'They asked for treatment', v: leads.toLocaleString('en-US'), d: 'enquiries recorded in the last 28 days' },
+    { n: '04', t: 'They asked for treatment', v: leads.toLocaleString('en-US'), d: 'enquiry events in the last 28 days — repeats from one person are counted separately' },
   ];
 
   return (
@@ -1429,6 +1443,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
   {
     id: 'google-mar13',
     label: 'Google — the March campaign',
+    unit: 'spent on the March campaign',
     caption: 'still running, and carrying 84% of all recorded conversions',
     figure: { factId: 'google.mar13' },
     bar: 1,
@@ -1445,6 +1460,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
   {
     id: 'google-search',
     label: 'Google — search campaigns',
+    unit: 'across seven search campaigns',
     caption: 'seven campaigns, 49 recorded conversions',
     figure: { factId: 'google.search_lifetime' },
     bar: 0.7,
@@ -1461,6 +1477,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
   {
     id: 'google-def',
     label: 'What a Google conversion actually counts',
+    unit: 'contact actions — directions and calls',
     caption: 'directions and calls, separated from the noise',
     figure: { factId: 'google.contact_actions' },
     bar: 0.65,
@@ -1472,6 +1489,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
   {
     id: 'araby',
     label: 'The performance partner',
+    unit: 'modelled cost of 23 bookings',
     caption: '23 bookings delivered — cost modelled, not invoiced',
     figure: { factId: 'araby.cost' },
     bar: 0.15,
@@ -1499,6 +1517,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
   {
     id: 'pmax',
     label: 'Performance Max',
+    unit: 'spent before it was paused',
     caption: 'a million impressions at AED 0.38 a click, then stopped in March',
     figure: { factId: 'pmax.spend' },
     bar: 0.5,
@@ -1514,6 +1533,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
   {
     id: 'meta-ctw',
     label: 'Meta click-to-WhatsApp',
+    unit: 'spent before it was paused',
     caption: 'six campaigns, stopped in April',
     figure: { factId: 'meta.whatsapp_spend' },
     bar: 0.75,
@@ -1529,6 +1549,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
   {
     id: 'meta-forms',
     label: 'Meta instant forms',
+    unit: 'spent for four leads',
     caption: 'four leads in five months',
     figure: { factId: 'meta.forms_spend' },
     bar: 0.07,
@@ -1544,6 +1565,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
   {
     id: 'total',
     label: 'Total media we can account for',
+    unit: 'of media we can account for',
     caption: 'across Google and Meta, from first spend to today',
     figure: { factId: 'media.accounted' },
     bar: 1,

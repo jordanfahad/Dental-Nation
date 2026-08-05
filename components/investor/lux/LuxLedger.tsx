@@ -63,6 +63,14 @@ export interface LedgerRow {
   owner?: 'In-house' | 'Zavis' | 'Partner' | 'To hire';
   /** how long it took to build — a factId, always ESTIMATED */
   buildTime?: string;
+  /**
+   * The noun under the number.
+   *
+   * A column of bare figures — 128, 19, 3,521 — is a quiz, not a report. The
+   * caption underneath explains why the row matters; this says what the number
+   * IS, in two or three words, right where the eye lands.
+   */
+  unit?: string;
   /** somewhere the reader can go and see it for themselves */
   link?: { href: string; label: string };
   /**
@@ -186,6 +194,14 @@ export function LuxLedger({
                         )}
                       </p>
                     </div>
+
+                    {row.unit ? (
+                      <p
+                        className={`mt-1.5 text-right text-[11.5px] ${dark ? 'text-white/45' : 'text-black/40'}`}
+                      >
+                        {row.unit}
+                      </p>
+                    ) : null}
 
                     {row.bar != null ? (
                       <div
