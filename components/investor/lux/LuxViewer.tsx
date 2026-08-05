@@ -214,7 +214,12 @@ export function LuxViewer({
               {t
                 ? `${t.bills} bills at Dental Nation Al Wasl between ${fmtDate(t.firstBill)} and ${fmtDate(t.lastBill)}.`
                 : 'Billing figures are not reachable from here right now.'}{' '}
-              It is one clinic, Al Maher has no synced practice system, so none of this speaks for it.
+              It is one clinic: Al Maher has no synced practice system, so none of this speaks for it.
+            </p>
+            <p className="mt-4 max-w-[58ch] text-[13.5px] leading-relaxed text-[#D9B778]">
+              Read the window carefully. The practice management feed begins on 21 April 2026, so every revenue
+              figure in this act is April onward only. It is not the group&apos;s full trading history, and any
+              growth rate drawn from it starts from a month that was itself the feed&apos;s first.
             </p>
             {t ? (
               <p className="mt-3">
@@ -222,6 +227,40 @@ export function LuxViewer({
               </p>
             ) : null}
           </Reveal>
+
+          {live.collection ? (
+            <Reveal className="mt-10 grid gap-x-10 gap-y-7 border-y border-white/20 py-8 sm:grid-cols-3">
+              <div>
+                <p className="eyebrow-lux text-white/40">Billed</p>
+                <p className="tnum mt-3 text-[30px] font-semibold leading-none text-white">
+                  AED{' '}
+                  {Math.round(
+                    (live.collection.orthoBilled + live.collection.otherBilled) / 1000,
+                  ).toLocaleString('en-US')}
+                  K
+                </p>
+                <p className="mt-2 text-[12px] text-white/50">treatment invoiced</p>
+              </div>
+              <div>
+                <p className="eyebrow-lux text-white/40">Received</p>
+                <p className="tnum mt-3 text-[30px] font-semibold leading-none text-white">
+                  AED{' '}
+                  {Math.round(
+                    (live.collection.orthoReceived + live.collection.otherReceived) / 1000,
+                  ).toLocaleString('en-US')}
+                  K
+                </p>
+                <p className="mt-2 text-[12px] text-white/50">cash actually collected</p>
+              </div>
+              <div>
+                <p className="eyebrow-lux text-[#D9B778]">Not yet received</p>
+                <p className="tnum mt-3 text-[30px] font-semibold leading-none text-[#D9B778]">
+                  AED {Math.round(live.collection.outstanding / 1000).toLocaleString('en-US')}K
+                </p>
+                <p className="mt-2 text-[12px] text-white/50">mostly instalment contracts in progress</p>
+              </div>
+            </Reveal>
+          ) : null}
 
           {t ? (
             <LuxLedger
@@ -1081,7 +1120,7 @@ function DidItWork({ live }: { live: LiveFacts }) {
     { n: '01', t: 'They saw the ads', v: '1,490', d: 'contact actions on Google, 1,212 taps for directions, 278 calls placed from an ad' },
     { n: '02', t: 'They came to the site', v: sessions.toLocaleString('en-US'), d: `visits, ${newUsers.toLocaleString('en-US')} by people who had never been before` },
     { n: '03', t: 'They opened the booking widget', v: widget.toLocaleString('en-US'), d: 'widget opens, and 89% of those who started choosing a visit went on to pick a treatment' },
-    { n: '04', t: 'They asked on the website', v: leads.toLocaleString('en-US'), d: 'website enquiry events in 28 days. Not the CRM figure, and repeats from one person count separately' },
+    { n: '04', t: 'They asked for treatment', v: leads.toLocaleString('en-US'), d: 'website enquiry events in 28 days. The CRM counts separately, see below' },
   ];
 
   return (
@@ -1113,12 +1152,12 @@ function DidItWork({ live }: { live: LiveFacts }) {
       <Reveal className="mt-14 border-t border-white/20 pt-9">
         <div className="grid gap-x-10 gap-y-9 sm:grid-cols-3">
           <div>
-            <p className="eyebrow-lux text-white/40">Cost per enquiry</p>
-            <p className="display display-md mt-3 text-white/45">not yet provable</p>
-            <p className="mt-2 max-w-[30ch] text-[12px] leading-relaxed text-white/55">
-              Google spend against the conversions Google is credited with is roughly{' '}
-              <span className="font-semibold text-white">AED 362</span>, above the plan&apos;s AED 161. The clean
-              figure needs enquiries split by channel, which is not yet recorded.
+            <p className="eyebrow-lux text-[#D9B778]">Blended cost per enquiry</p>
+            <p className="display display-md mt-3 text-[#D9B778]">AED 28</p>
+            <p className="mt-2 max-w-[32ch] text-[12px] leading-relaxed text-white/55">
+              all media we can account for, divided by every website enquiry from every source. Understated,
+              because the partner fee is not in it. Google alone against its own credited conversions runs nearer{' '}
+              <span className="font-semibold text-white">AED 362</span>, so read AED 28 as the floor of that range.
             </p>
           </div>
           <div>
@@ -1140,6 +1179,32 @@ function DidItWork({ live }: { live: LiveFacts }) {
             </p>
           </div>
         </div>
+      </Reveal>
+
+      <Reveal className="mt-12 border-t border-white/20 pt-9">
+        <p className="eyebrow-lux text-white/40">Two ways in, counted separately</p>
+        <div className="mt-6 grid gap-x-10 gap-y-7 sm:grid-cols-2">
+          <div>
+            <p className="tnum text-[30px] font-semibold leading-none text-white">
+              {leads.toLocaleString('en-US')}
+            </p>
+            <p className="mt-2 text-[12.5px] text-white/60">website enquiries, 8 July to 5 August</p>
+            <p className="mt-1 text-[11.5px] text-white/40">Google Analytics, dentalnation.com</p>
+          </div>
+          <div>
+            <p className="tnum text-[30px] font-semibold leading-none text-white">333</p>
+            <p className="mt-2 text-[12.5px] text-white/60">appointments booked, 9 July to 5 August</p>
+            <p className="mt-1 text-[11.5px] text-white/40">
+              Zavis CRM, a snapshot export to 5 August. 985 booked since January, of which 151 came through the
+              website widget and 15 through the voice agent.
+            </p>
+          </div>
+        </div>
+        <p className="mt-5 max-w-[62ch] text-[12.5px] leading-relaxed text-white/50">
+          Two different measurements of the same month, which is the closest thing to a cross-check we have: 245
+          enquiry events on the website, 333 appointments booked in the CRM. They are not the same event and are
+          never added together, but they move in the same direction and that is worth more than either alone.
+        </p>
       </Reveal>
 
       <Reveal className="mt-12 max-w-[64ch] border-l-2 border-[#B8873B]/50 pl-5">
@@ -1537,16 +1602,17 @@ const CHANNEL_ROWS: LedgerRow[] = [
   {
     id: 'pmax',
     label: 'Performance Max',
-    unit: 'spent before it was paused',
-    caption: 'a million impressions at AED 0.38 a click, then stopped in March',
+    unit: 'spent, and still running today',
+    caption: 'a million impressions at AED 0.38 a click, live now',
     figure: { factId: 'pmax.spend' },
-    bar: 0.5,
-    state: 'RAN_STOPPED',
+    bar: 0.8,
+    state: 'LIVE',
     owner: 'Zavis',
     detail: (
       <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        The waterfall in the next act asks you to switch this back on. It is not an untried idea, it ran for ten
-        weeks, bought reach cheaply, and was stopped.
+        Running now, alongside two search campaigns. Together the three Google campaigns spend roughly AED 6,940 a
+        month, which is the whole of the media budget currently in market. Meta is the channel that stopped, not
+        this one.
       </p>
     ),
   },

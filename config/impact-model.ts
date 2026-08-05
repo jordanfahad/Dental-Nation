@@ -75,7 +75,7 @@ export const IMPACTS: ImpactItem[] = [
     id: 'pmax',
     name: 'Performance Max',
     kind: 'channel',
-    state: 'PIPELINE',
+    state: 'LIVE',
     what: 'Google’s automated placement across search, maps, YouTube and display, reach at category scale.',
     // 14%, not the plan's 18%: the performance partner below sources 4% of the
     // paid envelope, and it is carved OUT of this line rather than added on
