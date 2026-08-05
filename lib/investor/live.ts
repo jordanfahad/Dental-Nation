@@ -50,11 +50,20 @@ export interface LiveFacts {
   } | null;
   /** volatile fact overrides, keyed by factId */
   overrides: Record<string, number>;
+  /** the audience that already knows us, read from the systems that count it */
+  visibility: {
+    followers: number;
+    profileViews: number;
+    searchImpressions: number;
+    searchClicks: number;
+    uniqueVisitors: number;
+    total: number;
+  } | null;
 }
 
 /** Never let a reporting page take the whole route down. */
 function empty(readAt: string): LiveFacts {
-  return { readAt, treatment: null, collection: null, overrides: {} };
+  return { readAt, treatment: null, collection: null, overrides: {}, visibility: null };
 }
 
 export async function getLiveFacts(): Promise<LiveFacts> {
@@ -75,7 +84,7 @@ export async function getLiveFacts(): Promise<LiveFacts> {
   const out = empty(readAt);
 
   try {
-    const [mix, consult, coverage, collect, ingest, share, ga] = await Promise.all([
+    const [mix, consult, coverage, collect, ingest, share, social, gsc, ga] = await Promise.all([
       db.schema('inv').from('v_treatment_mix_agg').select('family, items, revenue'),
       db.schema('inv').from('v_consultation_agg').select('items, revenue').maybeSingle(),
       db.schema('inv').from('v_billing_coverage').select('bills, first_bill, last_bill, billed').maybeSingle(),
@@ -84,8 +93,20 @@ export async function getLiveFacts(): Promise<LiveFacts> {
       db.schema('lane_e').from('report_share_links').select('id', { count: 'exact', head: true }).eq('revoked', false),
       db
         .schema('lane_e')
+        .from('social_insights')
+        .select('channel, metric, value, day')
+        .in('metric', ['followers', 'profile_views'])
+        .order('day', { ascending: false })
+        .limit(40),
+      db
+        .schema('lane_e')
+        .from('growth_report_metrics')
+        .select('metric_key, value')
+        .in('metric_key', ['gsc_impressions', 'gsc_clicks']),
+      db
+        .schema('lane_e')
         .from('ga4_summary')
-        .select('sessions, new_users, leads, conversions, channels, onsite_funnel')
+        .select('sessions, users, new_users, leads, conversions, channels, onsite_funnel')
         .maybeSingle(),
     ]);
 
@@ -153,6 +174,37 @@ export async function getLiveFacts(): Promise<LiveFacts> {
       const fn = (g.onsite_funnel as { key: string; count: number }[] | null) ?? [];
       const views = fn.find((f) => f.key === 'booking_widget_viewed')?.count;
       if (typeof views === 'number') out.overrides['ga.widget_views'] = views;
+    }
+
+    // Who already knows us. Only the most recent day per channel counts, since
+    // a follower count is a running total and summing days would multiply it.
+    {
+      const rows = (social.data as { channel: string; metric: string; value: number; day: string }[]) ?? [];
+      const latest = new Map<string, number>();
+      for (const r of rows) {
+        const key = `${r.channel}:${r.metric}`;
+        if (!latest.has(key)) latest.set(key, Number(r.value) || 0);
+      }
+      let followers = 0;
+      let profileViews = 0;
+      for (const [key, v] of latest) {
+        if (key.endsWith(':followers')) followers += v;
+        if (key.endsWith(':profile_views')) profileViews += v;
+      }
+      const g = (gsc.data as { metric_key: string; value: number }[]) ?? [];
+      const imp = Number(g.find((r) => r.metric_key === 'gsc_impressions')?.value ?? 0);
+      const clk = Number(g.find((r) => r.metric_key === 'gsc_clicks')?.value ?? 0);
+      const uniq = Number((ga.data as { users?: number } | null)?.users ?? 0);
+      if (followers || imp || uniq) {
+        out.visibility = {
+          followers,
+          profileViews,
+          searchImpressions: imp,
+          searchClicks: clk,
+          uniqueVisitors: uniq,
+          total: followers + imp + uniq,
+        };
+      }
     }
 
     if (typeof ingest.count === 'number') out.overrides['ingest.runs'] = ingest.count;

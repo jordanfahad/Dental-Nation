@@ -79,12 +79,30 @@ export function LuxViewer({
   // so they must show the same figure. Left alone they disagreed (AED 298K
   // against AED 535K) and a reader would rightly stop trusting both.
   const rawData = SAMPLE_FUNNEL[period];
-  const data = live.treatment
-    ? {
-        ...rawData,
-        revenue: { ...rawData.revenue, value: live.treatment.totalBilled, pending: false },
-      }
-    : rawData;
+  const v = live.visibility;
+  const data = {
+    ...rawData,
+    ...(live.treatment
+      ? { revenue: { ...rawData.revenue, value: live.treatment.totalBilled, pending: false } }
+      : {}),
+    // The visibility stage used to be invented, and badly: it claimed 15,800
+    // social followers against a real 2,680. Now it is only what the systems
+    // actually count, which is a smaller and far more defensible number.
+    ...(v
+      ? {
+          visibility: {
+            ...rawData.visibility,
+            value: v.total,
+            pending: false,
+            channels: [
+              { name: 'Search Console impressions', value: v.searchImpressions },
+              { name: 'Unique website visitors, 28 days', value: v.uniqueVisitors },
+              { name: 'Social followers, Instagram and Facebook', value: v.followers },
+            ],
+          },
+        }
+      : {}),
+  };
   const base = PLAN_SCENARIOS.find((s) => s.key === 'base')!;
   const t = live.treatment;
   const topFamily = t?.families[0];
