@@ -874,7 +874,7 @@ const ESTATE_ROWS: LedgerRow[] = [
     bar: 0.975,
     state: 'LIVE',
     owner: 'In-house',
-    plates: ['site-contact', 'dashboard-funnel'],
+    plates: ['dashboard-funnel', 'site-contact'],
     link: { href: 'https://dental-nation-one.vercel.app/share/growth/9b9ef177-3493-43e3-89df-3e072d69230d', label: 'See it in the control room' },
     detail: <WidgetFlow />,
   },
@@ -1526,6 +1526,11 @@ function WidgetFlow() {
   return (
     <>
       <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        Built in-house by the marketing team, not by the website vendor. That separation is the whole value of it:
+        the people who built the booking page are not the people checking whether it works, so a fault cannot be
+        marked resolved by whoever caused it.
+      </p>
+      <p className="mt-3 max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
         If the booking form breaks, every dirham of advertising spent that day is wasted, and normally nobody finds
         out until a patient complains. So a robot checks it for us, continuously:
       </p>
@@ -1545,6 +1550,12 @@ function WidgetFlow() {
       <p className="mt-6 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
         In the last seven days it caught ten occasions when a patient could not have booked. Those are ten windows
         we now know about and can act on, instead of ten windows of wasted spend that nobody ever saw.
+      </p>
+      <p className="mt-4 max-w-[62ch] text-[12.5px] leading-relaxed text-black/55">
+        Of the two photographs below: the first is our own monitoring inside the control room, the second is the
+        booking page it watches. The page is Zavis-built; the watchdog over it is ours. Live detail sits in the
+        Clinical Operations tab of the dashboard, which is staff-access only because it carries appointment-level
+        records.
       </p>
     </>
   );
