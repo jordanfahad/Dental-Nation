@@ -113,7 +113,7 @@ export const SAMPLE_FUNNEL: Record<PeriodKey, Record<StageId, SampleStageValue>>
       value: 74, delta: 0.19,
       series: series([0, 0, 0, 0, 2, 18, 41, 74]),
       channels: [
-        { name: 'Recall — WhatsApp & calls', value: 44 },
+        { name: 'Recall, WhatsApp & calls', value: 44 },
         { name: 'Smile Club membership', value: 21 },
         { name: 'Post-treatment follow-up', value: 9 },
       ],
@@ -193,7 +193,7 @@ export const SAMPLE_SCORECARD = [
  */
 export const SAMPLE_ASSUMPTIONS = [
   { key: 'Cost per inquiry (CPL)', value: 'AED 120 – 350', source: 'Growth Operating System benchmarks, July 2026' },
-  { key: 'Inquiry → booking', value: '45% – 55%', source: '13 Demand Lanes v2.0 — portfolio scorecard' },
+  { key: 'Inquiry → booking', value: '45% – 55%', source: '13 Demand Lanes v2.0, portfolio scorecard' },
   { key: 'Booking → show-up', value: '70% – 85%', source: 'Revenue Operations control room targets' },
   { key: 'Show-up → treatment', value: '55% – 70%', source: 'Lane A / B / C acceptance targets' },
   { key: 'Average case value', value: 'AED 1,000 – 2,400', source: 'Lane unit economics, blended' },

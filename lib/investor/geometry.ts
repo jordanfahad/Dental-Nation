@@ -64,7 +64,7 @@ export function funnelScale(stages: StageValue[]): number[] {
   const max = flow.length ? Math.max(...flow) : 1;
   const min = flow.length ? Math.min(...flow) : 1;
 
-  const FLOOR = 0.26; // never thinner than 26% — must stay readable and tappable
+  const FLOOR = 0.26; // never thinner than 26%, must stay readable and tappable
 
   const scaleOf = (v: number): number => {
     if (max === min) return 1;
@@ -73,9 +73,9 @@ export function funnelScale(stages: StageValue[]): number[] {
   };
 
   const raw = stages.map((s) => {
-    if (s.id === 'visibility') return 1; // the mouth — the pool the flow comes from
-    if (s.id === 'revenue') return null; // money, not people — resolved below
-    if (s.pending) return null; // no feed yet — inherit the previous width
+    if (s.id === 'visibility') return 1; // the mouth, the pool the flow comes from
+    if (s.id === 'revenue') return null; // money, not people, resolved below
+    if (s.pending) return null; // no feed yet, inherit the previous width
     return scaleOf(Math.max(s.value, 1));
   });
 
@@ -108,4 +108,4 @@ export function funnelScale(stages: StageValue[]): number[] {
  * at the printed figures.
  */
 export const GEOMETRY_NOTE =
-  'Block sizes are deliberately squeezed so the smaller later steps stay readable — they show that each step narrows, not by how much. The printed figures are the exact ones. Revenue is money rather than people, so it is not drawn to this scale at all.';
+  'Block sizes are deliberately squeezed so the smaller later steps stay readable, they show that each step narrows, not by how much. The printed figures are the exact ones. Revenue is money rather than people, so it is not drawn to this scale at all.';

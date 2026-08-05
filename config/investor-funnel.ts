@@ -50,7 +50,7 @@ export const STAGES: FunnelStage[] = [
     label: 'People who know us',
     caption: 'Brand searches, followers, reviews',
     meaning:
-      'How many people already recognise Dental Nation — they search for us by name, follow us, or leave us a review. This is the audience we have earned rather than paid for.',
+      'How many people already recognise Dental Nation, they search for us by name, follow us, or leave us a review. This is the audience we have earned rather than paid for.',
     unit: 'people',
     source: 'Search Console brand queries · social followers · review platforms',
   },
@@ -60,7 +60,7 @@ export const STAGES: FunnelStage[] = [
     label: 'People who saw us',
     caption: 'Impressions and unique reach',
     meaning:
-      'How many people our clinics appeared in front of this period — through ads, search results and social. Seeing us is the first step; it does not yet mean they acted.',
+      'How many people our clinics appeared in front of this period, through ads, search results and social. Seeing us is the first step; it does not yet mean they acted.',
     unit: 'people',
     source: 'Meta & Google Ads impressions · Search Console impressions',
     ofPrevious: 'of the people who know us',
@@ -69,7 +69,7 @@ export const STAGES: FunnelStage[] = [
     id: 'inquiries',
     n: 3,
     label: 'People who asked about treatment',
-    caption: 'Inbound leads — calls, WhatsApp, forms',
+    caption: 'Inbound leads, calls, WhatsApp, forms',
     meaning:
       'People who did something about it: called a clinic, messaged us on WhatsApp, or filled in a form. This is the first moment a person becomes a real opportunity.',
     unit: 'count',
@@ -84,7 +84,7 @@ export const STAGES: FunnelStage[] = [
     meaning:
       'Of the people who asked, how many we actually got into the diary with a date and a time. This is where speed of reply matters most.',
     unit: 'count',
-    source: 'Practo — the clinics’ booking system of record',
+    source: 'Practo, the clinics’ booking system of record',
     ofPrevious: 'of the people who asked',
   },
   {
@@ -98,7 +98,7 @@ export const STAGES: FunnelStage[] = [
     meaning:
       'Of the appointments booked, how many people actually arrived. Everyone who books but does not arrive is money already spent with nothing to show for it.',
     unit: 'count',
-    source: 'Practo attendance — arrived and completed',
+    source: 'Practo attendance, arrived and completed',
     ofPrevious: 'of the appointments booked',
   },
   {
@@ -134,7 +134,7 @@ export const STAGES: FunnelStage[] = [
     label: 'Patients who come back',
     caption: 'Recall & membership',
     meaning:
-      'Patients who return for their next visit rather than disappearing. This is the cheapest revenue the group has — no advertising is needed to win someone we already treated well.',
+      'Patients who return for their next visit rather than disappearing. This is the cheapest revenue the group has, no advertising is needed to win someone we already treated well.',
     unit: 'count',
     source: 'Practo recall · Smile Club membership',
   },
@@ -144,7 +144,7 @@ export const STAGES: FunnelStage[] = [
     label: 'Patients who bring someone',
     caption: 'Referrals & word of mouth',
     meaning:
-      'Patients who recommend us to family, friends or colleagues. A referred patient costs us almost nothing to acquire and arrives already trusting the clinic — which is why this loop feeds straight back to the first step.',
+      'Patients who recommend us to family, friends or colleagues. A referred patient costs us almost nothing to acquire and arrives already trusting the clinic, which is why this loop feeds straight back to the first step.',
     unit: 'count',
     source: 'Referral codes · patient survey',
   },
@@ -176,10 +176,10 @@ export const PROJECTS: FunnelProject[] = [
     name: 'dentalnation.com',
     state: 'LIVE',
     stages: ['visibility', 'reach', 'inquiries'],
-    note: 'The group’s owned front door — every paid click and organic search lands here.',
+    note: 'The group’s owned front door, every paid click and organic search lands here.',
   },
   {
-    name: 'Paid campaigns — Meta & Google',
+    name: 'Paid campaigns, Meta & Google',
     state: 'LIVE',
     stages: ['reach', 'inquiries'],
     note: 'Running since December 2025, per clinic and per practitioner.',
@@ -188,7 +188,7 @@ export const PROJECTS: FunnelProject[] = [
     name: 'Marketing Operating System + WhatsApp',
     state: 'LIVE',
     stages: ['inquiries', 'bookings', 'showups'],
-    note: 'Speed of reply, booking flows and no-show recovery — the conversion layer.',
+    note: 'Speed of reply, booking flows and no-show recovery, the conversion layer.',
   },
   {
     name: 'Lane E control dashboard',
@@ -200,13 +200,13 @@ export const PROJECTS: FunnelProject[] = [
     name: 'In-house creative engine',
     state: 'LIVE',
     stages: ['reach'],
-    note: 'Our own production platform — more creative, faster, without an agency retainer.',
+    note: 'Our own production platform, more creative, faster, without an agency retainer.',
   },
   {
     name: 'Smile Club',
     state: 'LIVE',
     stages: ['revenue'],
-    note: 'Membership programme — recurring revenue and a reason to come back.',
+    note: 'Membership programme, recurring revenue and a reason to come back.',
   },
   {
     name: 'Performance partner campaigns',
@@ -219,7 +219,7 @@ export const PROJECTS: FunnelProject[] = [
     name: 'Demand generation ramp',
     state: 'PIPELINE',
     stages: ['reach', 'inquiries'],
-    note: 'Sized plan across search, social and influencer — three engines with separate jobs.',
+    note: 'Sized plan across search, social and influencer, three engines with separate jobs.',
     projected: 'Targets 2,500 inquiries a month at full run rate',
   },
   {
@@ -233,7 +233,7 @@ export const PROJECTS: FunnelProject[] = [
     name: 'Lane B · D · E campaign launch',
     state: 'PIPELINE',
     stages: ['reach', 'inquiries'],
-    note: 'Family, Emergency and Lifestyle launching together — waiting only on creative assets.',
+    note: 'Family, Emergency and Lifestyle launching together, waiting only on creative assets.',
     projected: 'Three lanes live simultaneously rather than in sequence',
   },
   {
@@ -244,7 +244,7 @@ export const PROJECTS: FunnelProject[] = [
     projected: 'Adds a contracted revenue base independent of advertising',
   },
   {
-    name: 'Institutional channels — schools, corporates, residential',
+    name: 'Institutional channels, schools, corporates, residential',
     state: 'FUTURE',
     stages: ['visibility', 'reach', 'inquiries'],
     note: 'Eighteen routes to patients that are more trusted than ads and cheaper than paid media.',
@@ -254,11 +254,11 @@ export const PROJECTS: FunnelProject[] = [
     name: 'DIFC clinic',
     state: 'FUTURE',
     stages: ['bookings', 'showups', 'treatments', 'revenue'],
-    note: 'Index Tower, opening Q1-2027 — plugs into this same system from day one.',
+    note: 'Index Tower, opening Q1-2027, plugs into this same system from day one.',
     projected: 'Adds chair capacity, which is what converts demand into revenue',
   },
   {
-    name: 'Dental tourism pages — Arabic, Hindi, French',
+    name: 'Dental tourism pages, Arabic, Hindi, French',
     state: 'FUTURE',
     stages: ['reach', 'inquiries'],
     note: 'Multilingual landing pages aimed at patients travelling to Dubai for treatment.',
@@ -282,7 +282,7 @@ export interface MachineSystem {
 export const MACHINE: MachineSystem[] = [
   { name: 'The website', what: 'Our own front door, working every hour of every day.', powers: ['visibility', 'reach', 'inquiries'] },
   { name: 'The paid engine', what: 'Advertising across search and social, measured to the dirham.', powers: ['reach', 'inquiries'] },
-  { name: 'The creative engine', what: 'We produce our own adverts — no agency retainer.', powers: ['reach'] },
+  { name: 'The creative engine', what: 'We produce our own adverts, no agency retainer.', powers: ['reach'] },
   { name: 'Marketing Operating System', what: 'WhatsApp and patient conversations, answered and tracked in one place.', powers: ['inquiries', 'bookings', 'showups'] },
   { name: 'The control dashboard', what: 'Twelve data sources in one screen, refreshed every fifteen minutes.', powers: ['visibility', 'reach', 'inquiries', 'bookings', 'showups', 'treatments', 'revenue'] },
   { name: 'Smile Club', what: 'Membership that turns one visit into an ongoing relationship.', powers: ['revenue'] },
@@ -290,7 +290,7 @@ export const MACHINE: MachineSystem[] = [
 
 /** The honest narrative under the machine map — verbatim tone from the spec. */
 export const MACHINE_NARRATIVE =
-  'Lead volume is not yet where the targets say it should be. What has been built in eight months is the machine that gets it there: every system above is live, connected, and measuring itself — this page runs on it. Infrastructure like this is what lets budget turn into patients predictably, and it holds its value independent of any single campaign.';
+  'Lead volume is not yet where the targets say it should be. What has been built in eight months is the machine that gets it there: every system above is live, connected, and measuring itself, this page runs on it. Infrastructure like this is what lets budget turn into patients predictably, and it holds its value independent of any single campaign.';
 
 // ── Hero + framing copy ─────────────────────────────────────────────────────
 
@@ -298,7 +298,7 @@ export const HERO = {
   eyebrow: 'Dental Nation',
   title: 'How the growth machine works',
   standfirst:
-    'This page shows how people find us, book, show up, get treated — and what that produces. Every stage below can be opened to see exactly what feeds it.',
+    'This page shows how people find us, book, show up, get treated, and what that produces. Every stage below can be opened to see exactly what feeds it.',
 };
 
 export const PERIODS = [

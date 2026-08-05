@@ -37,9 +37,9 @@ export const PLAN_RATES = {
   showRate: s(0.8, `${XL} · 20_Assumptions`),
   /** One arrival per five qualified leads — the plan's headline conversion. */
   arrivalRate: s(0.2, `${XL} · 20_Assumptions`),
-  weightedCpl: s(161, `${XL} · 20_Assumptions — weighted CPL`),
-  aovLow: s(470, `${XL} · 20_Assumptions — AOV first instance`),
-  aovHigh: s(770, `${XL} · 20_Assumptions — AOV first instance`),
+  weightedCpl: s(161, `${XL} · 20_Assumptions, weighted CPL`),
+  aovLow: s(470, `${XL} · 20_Assumptions, AOV first instance`),
+  aovHigh: s(770, `${XL} · 20_Assumptions, AOV first instance`),
 };
 
 /** Per 1,000 qualified leads, as the plan states it. */
@@ -126,7 +126,7 @@ export const PLAN_SCENARIOS_SOURCE = `${XL} · 18_Scenarios`;
  * third and fourth visit.
  */
 export const ROAS_BASIS_NOTE =
-  'Return is measured on first-visit revenue only (AED 470–770 per patient). It excludes recall, retention and follow-on treatment, which the plan counts separately as Year-1 lifetime value — so this figure is the floor of the commercial case, not the whole of it.';
+  'Return is measured on first-visit revenue only (AED 470–770 per patient). It excludes recall, retention and follow-on treatment, which the plan counts separately as Year-1 lifetime value, so this figure is the floor of the commercial case, not the whole of it.';
 
 // ── Channel mix and cost per lead ───────────────────────────────────────────
 
