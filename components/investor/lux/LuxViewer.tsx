@@ -75,7 +75,16 @@ export function LuxViewer({
       return n;
     });
 
-  const data = SAMPLE_FUNNEL[period];
+  // The funnel's revenue stage and the products act read the same billing feed,
+  // so they must show the same figure. Left alone they disagreed (AED 298K
+  // against AED 535K) and a reader would rightly stop trusting both.
+  const rawData = SAMPLE_FUNNEL[period];
+  const data = live.treatment
+    ? {
+        ...rawData,
+        revenue: { ...rawData.revenue, value: live.treatment.totalBilled, pending: false },
+      }
+    : rawData;
   const base = PLAN_SCENARIOS.find((s) => s.key === 'base')!;
   const t = live.treatment;
   const topFamily = t?.families[0];
@@ -1154,11 +1163,10 @@ function DidItWork({ live }: { live: LiveFacts }) {
         <div className="grid gap-x-10 gap-y-9 sm:grid-cols-3">
           <div>
             <p className="eyebrow-lux text-[#D9B778]">Blended cost per enquiry</p>
-            <p className="display display-md mt-3 text-[#D9B778]">AED 28</p>
+            <p className="display display-md mt-3 text-[#D9B778]">AED 39</p>
             <p className="mt-2 max-w-[32ch] text-[12px] leading-relaxed text-white/55">
-              all media we can account for, divided by website enquiries only. Understated on both sides,
-              because the partner fee is not in it. Google alone against its own credited conversions runs nearer{' '}
-              <span className="font-semibold text-white">AED 362</span>, so read AED 28 as the floor of that range.
+              media plus the build partner&apos;s contracted retainers. Media alone is AED 28; if the AI seats and
+              care retainer also recur it reaches AED 61. All three sit far inside the plan&apos;s AED 161.
             </p>
           </div>
           <div>
@@ -1647,6 +1655,35 @@ const CHANNEL_ROWS: LedgerRow[] = [
         The clearest negative result in the record, and worth keeping visible: it is the cheapest evidence we have
         about which formats do not work for this category.
       </p>
+    ),
+  },
+  {
+    id: 'zavis',
+    label: 'The build partner, on retainer',
+    unit: 'a month, on two quarterly contracts',
+    caption: 'the running cost of the platform, separate from media',
+    figure: { factId: 'zavis.recurring' },
+    bar: 0.4,
+    state: 'LIVE',
+    owner: 'Zavis',
+    detail: (
+      <>
+        <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+          Two quarterly contracts, AED 7,819 every three months between them: managed services and subscription at
+          AED 4,819, website development, maintenance and support at AED 3,000. Separate invoices also show AI Pro
+          seats at AED 2,422 and a Continuous Care retainer at AED 3,000, and the contracts do not say whether
+          those recur, so they are named here rather than annualised into a number that might be wrong.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          Separately, AED 23,000 of one-time fees built the platform. That distinction matters: the setup bought
+          the website, the Marketing Operating System and the CRM layer outright rather than renting them, which is
+          why the infrastructure and the data stay with the group if the relationship ever ends.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          These fees are now inside the blended cost per enquiry above. Including them moves it from AED 28 to
+          AED 39, which is the honest number and still a fraction of the plan assumption.
+        </p>
+      </>
     ),
   },
   {
