@@ -12,6 +12,7 @@ import { LuxWaterfall } from './LuxWaterfall';
 import { LuxLedger, LuxAsAt, type LedgerRow } from './LuxLedger';
 import { LuxFilmstrip } from './LuxPlate';
 import { LuxDeliverables } from './LuxDeliverables';
+import { LuxIndex, LuxDiagram } from './LuxIndex';
 import { Footnotes } from './Footnotes';
 
 /**
@@ -88,6 +89,7 @@ export function LuxViewer({
       </noscript>
 
       <ScrollProgress />
+      <LuxIndex />
 
       <div className="no-print sticky top-0 z-40 border-b border-[#B8873B]/25 bg-[#F7F5EF]/92 px-5 py-2 backdrop-blur">
         <p className="eyebrow-lux text-center text-[#B8873B]">
@@ -114,9 +116,7 @@ export function LuxViewer({
       <section id="estate" className="mx-auto max-w-[1100px] scroll-mt-16 px-5 py-20 sm:px-8 sm:py-28">
         <Reveal>
           <p className="eyebrow-lux text-black/40">Act II · What the money built</p>
-          <h2 className="display display-lg mt-5 max-w-[18ch]">
-            The money bought a machine, and the machine is switched on
-          </h2>
+          <h2 className="display display-lg mt-5 max-w-[16ch]">Nine months ago, none of this existed</h2>
         </Reveal>
 
         {/* The three figures that answer "so what did we get?" before any list
@@ -455,7 +455,7 @@ export function LuxViewer({
 
       <Footnotes />
 
-      <footer className="mx-auto max-w-[1100px] px-5 pb-14 sm:px-8">
+      <footer className="mx-auto max-w-[1100px] px-5 pb-28 sm:px-8 lg:pb-14">
         <div className="rule-gold w-full" />
         <p className="mt-5 text-[11px] text-black/40">
           Prepared for {recipientLabel} · confidential · not for onward circulation
@@ -593,7 +593,6 @@ const ESTATE_ROWS: LedgerRow[] = [
   },
   {
     id: 'marketing-os',
-    plates: ['dashboard-marketing-os'],
     label: 'The Marketing Operating System',
     caption: 'owned infrastructure, not rented software',
     figure: { factId: 'sync.sources' },
@@ -602,6 +601,16 @@ const ESTATE_ROWS: LedgerRow[] = [
     owner: 'Zavis',
     buildTime: 'build.marketing_os',
     link: { href: 'https://contentos.zavisinternaltools.in/dental-nation/runs', label: 'Open the Content OS' },
+    plates: [
+      'dashboard-marketing-os',
+      'dashboard-contentos',
+      'contentos-pillars',
+      'contentos-approvals',
+      'contentos-calendar',
+      'contentos-reports',
+      'contentos-dailies',
+      'contentos-sitemap',
+    ],
     detail: <MarketingOsLayers />,
   },
   {
@@ -1364,6 +1373,8 @@ function MarketingOsLayers() {
         publishing checks and a scheduled refresh — so a page that goes stale is caught by the system rather than by
         a patient.
       </p>
+
+      <LuxDiagram kind="content" />
     </>
   );
 }
