@@ -1147,7 +1147,7 @@ function DidItWork({ live }: { live: LiveFacts }) {
           Read the enquiry figure carefully. It counts enquiry EVENTS, not people, someone who enquires twice
           appears twice, and so does a form re-submitted after an error. The distinct-person count is being
           captured from today; until a full period has passed, treat this as the ceiling on unique enquirers. The
-          same caveat applies to the cost per enquiry below: AED 28 is a floor, not the answer.
+          cost per enquiry below is not yet provable either, for a separate reason given there.
         </p>
         <p className="mt-4 text-[13.5px] leading-relaxed text-white/60">
           And where it stops entirely: we can follow a person from an advert to an enquiry, but not yet from that
