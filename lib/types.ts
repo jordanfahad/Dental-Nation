@@ -196,7 +196,10 @@ export interface Ga4Summary {
   conversions: number;
   engaged_sessions: number;
   /** On-site lead conversions (GA4 `generate_lead` event). */
+  /** enquiry EVENTS — repeats from one person are counted separately */
   leads: number;
+  /** distinct people behind those events; the honest denominator for any cost-per-enquiry */
+  lead_people?: number;
   channels: Ga4Channel[];
   /** sessionSource × sessionMedium sessions (top 100). Empty on pre-0018 rows. */
   sources: Ga4Source[];

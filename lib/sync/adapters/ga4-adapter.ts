@@ -131,7 +131,13 @@ export async function fetchGa4Summary(): Promise<Ga4Summary> {
       requestBody: {
         dateRanges,
         dimensions: [{ name: 'eventName' }],
-        metrics: [{ name: 'eventCount' }],
+        // eventCount AND totalUsers, because they answer different questions and
+        // the difference matters commercially. eventCount is how many times the
+        // enquiry event fired; totalUsers is how many distinct people fired it.
+        // One person enquiring three times is 3 events and 1 person — and if a
+        // cost per enquiry is computed against events it flatters itself by
+        // exactly that duplication.
+        metrics: [{ name: 'eventCount' }, { name: 'totalUsers' }],
         dimensionFilter: {
           filter: {
             fieldName: 'eventName',
@@ -142,9 +148,13 @@ export async function fetchGa4Summary(): Promise<Ga4Summary> {
       },
     });
     const eventCounts = new Map<string, number>();
+    const eventUsers = new Map<string, number>();
     for (const r of eventsRes.data.rows ?? []) {
       const name = r.dimensionValues?.[0]?.value;
-      if (name) eventCounts.set(name, metric(r, 0));
+      if (name) {
+        eventCounts.set(name, metric(r, 0));
+        eventUsers.set(name, metric(r, 1));
+      }
     }
 
     // Build the NESTED booking funnel (widget → visit type → treatment).
@@ -157,7 +167,10 @@ export async function fetchGa4Summary(): Promise<Ga4Summary> {
       prev = count;
     }
     // generate_lead is the on-site lead conversion — a KPI, not a funnel stage.
+    // `leads` counts EVENTS; `lead_people` counts the distinct humans behind
+    // them. Report the second wherever a cost per enquiry is being derived.
     const leads = eventCounts.get(GA4_LEAD_EVENT) ?? 0;
+    const lead_people = eventUsers.get(GA4_LEAD_EVENT) ?? 0;
 
     const { period_start, period_end } = resolvePeriod();
 
@@ -170,6 +183,7 @@ export async function fetchGa4Summary(): Promise<Ga4Summary> {
       conversions,
       engaged_sessions,
       leads,
+      lead_people,
       channels,
       sources,
       onsite_funnel,
@@ -287,7 +301,13 @@ export async function fetchGa4Range({
       requestBody: {
         dateRanges: [{ startDate: from, endDate: to }],
         dimensions: [{ name: 'eventName' }],
-        metrics: [{ name: 'eventCount' }],
+        // eventCount AND totalUsers, because they answer different questions and
+        // the difference matters commercially. eventCount is how many times the
+        // enquiry event fired; totalUsers is how many distinct people fired it.
+        // One person enquiring three times is 3 events and 1 person — and if a
+        // cost per enquiry is computed against events it flatters itself by
+        // exactly that duplication.
+        metrics: [{ name: 'eventCount' }, { name: 'totalUsers' }],
         dimensionFilter: {
           filter: { fieldName: 'eventName', inListFilter: { values: GA4_EVENTS } },
         },
@@ -295,9 +315,13 @@ export async function fetchGa4Range({
       },
     });
     const eventCounts = new Map<string, number>();
+    const eventUsers = new Map<string, number>();
     for (const r of eventsRes.data.rows ?? []) {
       const name = r.dimensionValues?.[0]?.value;
-      if (name) eventCounts.set(name, metric(r, 0));
+      if (name) {
+        eventCounts.set(name, metric(r, 0));
+        eventUsers.set(name, metric(r, 1));
+      }
     }
     const onsite_funnel: Ga4FunnelStage[] = [];
     let prev: number | null = null;
@@ -1055,7 +1079,13 @@ export async function fetchGa4BookingByOffer(from: string, to: string): Promise<
       requestBody: {
         dateRanges,
         dimensions: [{ name: 'eventName' }],
-        metrics: [{ name: 'eventCount' }],
+        // eventCount AND totalUsers, because they answer different questions and
+        // the difference matters commercially. eventCount is how many times the
+        // enquiry event fired; totalUsers is how many distinct people fired it.
+        // One person enquiring three times is 3 events and 1 person — and if a
+        // cost per enquiry is computed against events it flatters itself by
+        // exactly that duplication.
+        metrics: [{ name: 'eventCount' }, { name: 'totalUsers' }],
         dimensionFilter: {
           filter: { fieldName: 'eventName', inListFilter: { values: BOOKING_FUNNEL_EVENTS } },
         },

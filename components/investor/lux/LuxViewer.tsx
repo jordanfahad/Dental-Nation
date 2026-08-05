@@ -1046,9 +1046,9 @@ function DidItWork({ live }: { live: LiveFacts }) {
   const widget = g['ga.widget_views'] ?? 944;
 
   const chain = [
-    { n: '01', t: 'They saw the ads', v: '1,490', d: 'contact actions from Google — 1,212 taps for directions, 278 calls straight from an ad' },
-    { n: '02', t: 'They came to the site', v: sessions.toLocaleString('en-US'), d: `${newUsers.toLocaleString('en-US')} of them had never visited before` },
-    { n: '03', t: 'They opened the booking widget', v: widget.toLocaleString('en-US'), d: 'and 89% of those who started choosing a visit went on to choose a treatment' },
+    { n: '01', t: 'They saw the ads', v: '1,490', d: 'contact actions on Google — 1,212 taps for directions, 278 calls placed from an ad' },
+    { n: '02', t: 'They came to the site', v: sessions.toLocaleString('en-US'), d: `visits — ${newUsers.toLocaleString('en-US')} by people who had never been before` },
+    { n: '03', t: 'They opened the booking widget', v: widget.toLocaleString('en-US'), d: 'widget opens — and 89% of those who started choosing a visit went on to pick a treatment' },
     { n: '04', t: 'They asked for treatment', v: leads.toLocaleString('en-US'), d: 'enquiries recorded in the last 28 days' },
   ];
 
@@ -1110,13 +1110,16 @@ function DidItWork({ live }: { live: LiveFacts }) {
 
       <Reveal className="mt-12 max-w-[64ch] border-l-2 border-[#B8873B]/50 pl-5">
         <p className="text-[14.5px] leading-relaxed text-white/80">
-          Where the measurement stops: we can follow a person from an advert to an enquiry, but not yet from that
-          enquiry to the specific bill they eventually paid. That last join is the one thing missing, and it is a
-          plumbing job — campaign source onto the booking record, and through to billing.
+          Read the enquiry figure carefully. It counts enquiry EVENTS, not people — someone who enquires twice
+          appears twice, and so does a form re-submitted after an error. The distinct-person count is being
+          captured from today; until a full period has passed, treat this as the ceiling on unique enquirers. The
+          same caveat applies to the cost per enquiry below: AED 28 is a floor, not the answer.
         </p>
         <p className="mt-4 text-[13.5px] leading-relaxed text-white/60">
-          It costs less than one month of the proposed media budget, and it converts every forecast on this page
-          into a measurement. It is the first thing we would spend the next round on.
+          And where it stops entirely: we can follow a person from an advert to an enquiry, but not yet from that
+          enquiry to the bill they eventually paid. That join costs less than one month of the proposed media
+          budget and converts every forecast on this page into a measurement. It is the first thing we would spend
+          the next round on — ahead of any media.
         </p>
       </Reveal>
 
