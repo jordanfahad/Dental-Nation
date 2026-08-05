@@ -75,13 +75,18 @@ export async function getLiveFacts(): Promise<LiveFacts> {
   const out = empty(readAt);
 
   try {
-    const [mix, consult, coverage, collect, ingest, share] = await Promise.all([
+    const [mix, consult, coverage, collect, ingest, share, ga] = await Promise.all([
       db.schema('inv').from('v_treatment_mix_agg').select('family, items, revenue'),
       db.schema('inv').from('v_consultation_agg').select('items, revenue').maybeSingle(),
       db.schema('inv').from('v_billing_coverage').select('bills, first_bill, last_bill, billed').maybeSingle(),
       db.schema('inv').from('v_bill_collection_agg').select('is_ortho, billed, received, outstanding, collected_pct'),
       db.schema('lane_e').from('ingestion_log').select('id', { count: 'exact', head: true }),
       db.schema('lane_e').from('report_share_links').select('id', { count: 'exact', head: true }).eq('revoked', false),
+      db
+        .schema('lane_e')
+        .from('ga4_summary')
+        .select('sessions, new_users, leads, conversions, channels, onsite_funnel')
+        .maybeSingle(),
     ]);
 
     const consultItems = Number(consult.data?.items ?? 0);
@@ -131,6 +136,23 @@ export async function getLiveFacts(): Promise<LiveFacts> {
         otherPct: n?.collected_pct == null ? null : Number(n.collected_pct),
         outstanding: Number(o?.outstanding ?? 0) + Number(n?.outstanding ?? 0),
       };
+    }
+
+    // Google Analytics — the closest thing we have to a measured link between
+    // advertising and an enquiry, so it is read live rather than pinned.
+    if (ga.data) {
+      const g = ga.data as Record<string, unknown>;
+      if (typeof g.sessions === 'number') out.overrides['ga.sessions'] = g.sessions;
+      if (typeof g.new_users === 'number') out.overrides['ga.new_users'] = g.new_users;
+      if (typeof g.leads === 'number') out.overrides['ga.leads'] = g.leads;
+      const ch = (g.channels as { channel: string; conversions: number }[] | null) ?? [];
+      const paid = ch
+        .filter((c) => /^paid/i.test(c.channel))
+        .reduce((a, c) => a + (Number(c.conversions) || 0), 0);
+      if (paid > 0) out.overrides['ga.paid_conversions'] = paid;
+      const fn = (g.onsite_funnel as { key: string; count: number }[] | null) ?? [];
+      const views = fn.find((f) => f.key === 'booking_widget_viewed')?.count;
+      if (typeof views === 'number') out.overrides['ga.widget_views'] = views;
     }
 
     if (typeof ingest.count === 'number') out.overrides['ingest.runs'] = ingest.count;

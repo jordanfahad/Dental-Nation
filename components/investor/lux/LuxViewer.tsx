@@ -156,6 +156,13 @@ export function LuxViewer({
         </Reveal>
       </section>
 
+      {/* ══ DID IT WORK — the attribution chain ══════════════════════════ */}
+      <section id="worked" className="act-dark scroll-mt-16">
+        <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 sm:py-28">
+          <DidItWork live={live} />
+        </div>
+      </section>
+
       {/* ══ ACT III — the journey ════════════════════════════════════════ */}
       <section id="journey" className="mx-auto max-w-[1100px] scroll-mt-16 px-5 pb-24 sm:px-8">
         <Reveal>
@@ -375,6 +382,8 @@ export function LuxViewer({
           </div>
         </Reveal>
 
+        <TheTwoObjections />
+
         <Reveal className="mt-12 grid gap-3 sm:grid-cols-3">
           {PLAN_SCENARIOS.map((s) => (
             <div
@@ -557,6 +566,28 @@ const ESTATE_ROWS: LedgerRow[] = [
           One index page currently returns an error while its child pages work normally. We found that with our own
           monitoring, and it is on the fix list.
         </p>
+
+        <p className="eyebrow-lux mt-7 mb-3 text-black/35">Where the page count goes</p>
+        <ol className="space-y-3">
+          {[
+            { n: '128', t: 'Live today', d: 'Hand-built pages — every treatment, dentist and clinic.' },
+            { n: '14,000', t: 'The first Marketing OS push', d: 'Programmatic pages generated from the approved master records, already built and waiting on the approval step.' },
+            { n: '300,000', t: 'The target this year', d: 'A page for every treatment, in every area, in both languages. At that scale organic stops being a channel and becomes the moat.' },
+          ].map((r) => (
+            <li key={r.n} className="flex items-baseline gap-4 border-t border-black/12 pt-3">
+              <span className="tnum w-[74px] shrink-0 text-[17px] font-semibold text-[#B8873B]">{r.n}</span>
+              <span className="min-w-0">
+                <span className="block text-[13px] font-semibold text-[#0F1D2B]">{r.t}</span>
+                <span className="mt-0.5 block max-w-[52ch] text-[12.5px] leading-relaxed text-black/55">{r.d}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 max-w-[62ch] text-[12.5px] leading-relaxed text-black/55">
+          This is the half of the plan that does not scale with spend. A page bought once keeps earning after the
+          advertising stops, which is why the gap between 128 and 14,000 is the single highest-leverage number on
+          this page.
+        </p>
       </>
     ),
   },
@@ -621,9 +652,16 @@ const ESTATE_ROWS: LedgerRow[] = [
           the answer was already out of date by the time it arrived.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
-          It runs on its own every fifteen minutes with nobody touching it. The report the board receives is
-          generated from this same system, which is why the numbers in a board pack and the numbers management works
-          from are now the same numbers.
+          The number beside this row is how many times it has done that — every fifteen minutes, day and night,
+          since 17 June, without a gap. Each run reaches out to nineteen separate sources — Google Ads, Meta,
+          Google Analytics, Search Console, the practice management system, the WhatsApp CRM, the booking widget
+          and the group&apos;s own sheets — pulls what changed, reconciles it and writes it into one place. It is
+          not a page view counter; it is the number of times the business has taken its own pulse.
+        </p>
+        <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+          Fifteen of the nineteen sources succeed on every pass and four fail consistently, which is why the status
+          reads &ldquo;partial&rdquo;. The report the board receives is generated from this same system, which is
+          why the numbers in a board pack and the numbers management works from are now the same numbers.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
           The link below opens the live control room — the board view of it, reading the same data at the same
@@ -898,6 +936,235 @@ function SegmentsDetail() {
         The constraint was never building them. It is that using a segment needs creative to send and someone to
         approve it — the same two bottlenecks that stopped the search engine publishing. Fix those once and both
         move together.
+      </p>
+    </>
+  );
+}
+
+/**
+ * The two objections a serious investor raises first.
+ *
+ * Both are fair, both have answers, and putting them on the page in our own
+ * words is worth more than waiting to be asked. A board that sees its own
+ * objection printed before it speaks concludes the person presenting has
+ * already done the work — and the answers here are arithmetic, not spin.
+ */
+function TheTwoObjections() {
+  return (
+    <Reveal className="mt-16 border-t border-black/12 pt-10">
+      <p className="eyebrow-lux text-black/40">Before you ask</p>
+      <h3 className="display display-md mt-3 max-w-[30ch]">The two questions we would ask in your seat</h3>
+
+      <div className="mt-10 grid gap-x-12 gap-y-10 sm:grid-cols-2">
+        <div>
+          <p className="text-[14px] font-semibold text-[#0F1D2B]">
+            &ldquo;That is a forty-fold increase in spend.&rdquo;
+          </p>
+          <p className="mt-3 max-w-[46ch] text-[13.5px] leading-relaxed text-black/65">
+            It is — and the current AED 7,000 a month is not a budget, it is a holding pattern. Spend was
+            deliberately held flat while the conversion side was built, because buying traffic into a funnel that
+            leaks is how marketing money disappears.
+          </p>
+          <p className="mt-3 max-w-[46ch] text-[13.5px] leading-relaxed text-black/65">
+            The efficiency case is now measured, not asserted:{' '}
+            <span className="font-semibold text-[#0F1D2B]">AED 28 per enquiry</span> against the plan&apos;s own
+            assumption of AED 161. Even if efficiency halved twice over at scale, the plan still clears its own
+            model.
+          </p>
+          <p className="mt-3 max-w-[46ch] text-[13px] leading-relaxed text-black/55">
+            And it does not need to be committed at once. Released in tranches against the checkpoints below, the
+            downside on any single tranche is one quarter of media, not a year of it.
+          </p>
+        </div>
+
+        <div>
+          <p className="text-[14px] font-semibold text-[#0F1D2B]">
+            &ldquo;Volume is at a fifth of the target.&rdquo;
+          </p>
+          <p className="mt-3 max-w-[46ch] text-[13.5px] leading-relaxed text-black/65">
+            Also true — and it is the arithmetic you would expect. The target assumes the full media budget; we are
+            running roughly two per cent of it. Against the budget actually spent, volume is running{' '}
+            <span className="font-semibold text-[#0F1D2B]">ahead</span> of the plan&apos;s efficiency, not behind
+            it.
+          </p>
+          <p className="mt-3 max-w-[46ch] text-[13.5px] leading-relaxed text-black/65">
+            The gap is not a demand problem. Two campaigns that worked are switched off, sixty finished articles are
+            waiting on one signature, and a hundred and two built segments have never been used.
+          </p>
+          <p className="mt-3 max-w-[46ch] text-[13px] leading-relaxed text-black/55">
+            None of that requires anything to be invented. It requires things already built and already paid for to
+            be switched on.
+          </p>
+        </div>
+      </div>
+
+      <p className="mt-9 max-w-[64ch] border-l-2 border-[#B8873B]/50 pl-5 text-[13.5px] leading-relaxed text-black/70">
+        The honest summary: the machine is built and the unit economics are better than the plan assumed. What has
+        not been proved is that they hold at forty times the volume — which is exactly what a tranched release,
+        measured against the enquiry cost above, is designed to find out early and cheaply.
+      </p>
+    </Reveal>
+  );
+}
+
+/**
+ * Did the marketing work?
+ *
+ * The honest answer changed when Google Analytics was read properly. There is
+ * still no join from a campaign to a treatment bill — that remains the gap —
+ * but the chain from advertising to enquiry IS measured end to end, and it is
+ * good. Paid traffic converts at roughly twice the rate of everything else, and
+ * the cost per enquiry is a fraction of what the plan assumed.
+ *
+ * Presented as a chain rather than a claim, so a sceptic can see exactly where
+ * the measurement stops and the inference begins.
+ */
+function DidItWork({ live }: { live: LiveFacts }) {
+  const g = live.overrides;
+  const sessions = g['ga.sessions'] ?? 1541;
+  const newUsers = g['ga.new_users'] ?? 975;
+  const leads = g['ga.leads'] ?? 244;
+  const paidConv = g['ga.paid_conversions'] ?? 253;
+  const widget = g['ga.widget_views'] ?? 944;
+
+  const chain = [
+    { n: '01', t: 'They saw the ads', v: '1,490', d: 'contact actions from Google — 1,212 taps for directions, 278 calls straight from an ad' },
+    { n: '02', t: 'They came to the site', v: sessions.toLocaleString('en-US'), d: `${newUsers.toLocaleString('en-US')} of them had never visited before` },
+    { n: '03', t: 'They opened the booking widget', v: widget.toLocaleString('en-US'), d: 'and 89% of those who started choosing a visit went on to choose a treatment' },
+    { n: '04', t: 'They asked for treatment', v: leads.toLocaleString('en-US'), d: 'enquiries recorded in the last 28 days' },
+  ];
+
+  return (
+    <>
+      <Reveal>
+        <p className="eyebrow-lux text-[#D9B778]">The question everything else depends on</p>
+        <h2 className="display display-lg mt-5 max-w-[17ch] text-white">Did the marketing actually work?</h2>
+        <p className="mt-7 max-w-[58ch] text-[15px] leading-relaxed text-white/70">
+          Yes — measurably, up to the point where our instruments currently stop. Here is the whole chain, in the
+          last twenty-eight days, with nothing inferred until the final step.
+        </p>
+      </Reveal>
+
+      <Reveal className="mt-12" stagger>
+        <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+          {chain.map((c) => (
+            <li key={c.n} className="border-t border-white/20 pt-5">
+              <div className="flex items-baseline gap-3">
+                <span className="tnum eyebrow-lux text-[#D9B778]">{c.n}</span>
+                <span className="text-[13.5px] font-semibold text-white">{c.t}</span>
+              </div>
+              <p className="tnum mt-3 text-[34px] font-semibold leading-none text-white">{c.v}</p>
+              <p className="mt-2 max-w-[36ch] text-[12.5px] leading-relaxed text-white/55">{c.d}</p>
+            </li>
+          ))}
+        </ol>
+      </Reveal>
+
+      <Reveal className="mt-14 border-t border-white/20 pt-9">
+        <div className="grid gap-x-10 gap-y-9 sm:grid-cols-3">
+          <div>
+            <p className="eyebrow-lux text-[#D9B778]">Cost per enquiry</p>
+            <p className="display display-md mt-3 text-[#D9B778]">AED 28</p>
+            <p className="mt-2 max-w-[26ch] text-[12px] leading-relaxed text-white/55">
+              against the plan&apos;s own assumption of AED 161
+            </p>
+          </div>
+          <div>
+            <p className="eyebrow-lux text-white/40">Paid share of conversions</p>
+            <p className="display display-md mt-3 text-white">
+              {Math.round((paidConv / 550) * 100)}%
+            </p>
+            <p className="mt-2 max-w-[26ch] text-[12px] leading-relaxed text-white/55">
+              from 33% of the visits — paid converts at roughly twice the rate of everything else
+            </p>
+          </div>
+          <div>
+            <p className="eyebrow-lux text-white/40">New visitors</p>
+            <p className="display display-md mt-3 text-white">
+              {Math.round((newUsers / (sessions || 1)) * 100)}%
+            </p>
+            <p className="mt-2 max-w-[26ch] text-[12px] leading-relaxed text-white/55">
+              an audience being built, not the same people returning
+            </p>
+          </div>
+        </div>
+      </Reveal>
+
+      <Reveal className="mt-12 max-w-[64ch] border-l-2 border-[#B8873B]/50 pl-5">
+        <p className="text-[14.5px] leading-relaxed text-white/80">
+          Where the measurement stops: we can follow a person from an advert to an enquiry, but not yet from that
+          enquiry to the specific bill they eventually paid. That last join is the one thing missing, and it is a
+          plumbing job — campaign source onto the booking record, and through to billing.
+        </p>
+        <p className="mt-4 text-[13.5px] leading-relaxed text-white/60">
+          It costs less than one month of the proposed media budget, and it converts every forecast on this page
+          into a measurement. It is the first thing we would spend the next round on.
+        </p>
+      </Reveal>
+
+      <Reveal className="mt-10">
+        <p className="text-[10.5px] italic text-white/40">
+          Measured · Google Analytics, Google Ads click types and the group&apos;s own pipeline · 8 July – 5 August
+          2026. Cost per enquiry excludes the performance partner&apos;s fee, which is not invoiced to us in any
+          system we hold.
+        </p>
+      </Reveal>
+    </>
+  );
+}
+
+/**
+ * Who actually owns the eleven in-flight projects.
+ *
+ * The register showed them at 0% with no owner and a target date that had
+ * passed, which is the signature of an import nobody worked — and it read as
+ * eleven failures. The work is real and it is owned; the register simply never
+ * had the names put into it. Three people carry all of it.
+ */
+function ProjectOwnership() {
+  const owners = [
+    {
+      who: 'Fahad — Marketing Head',
+      what: 'Growth marketing and performance',
+      items: 'Performance Marketing · Five Lanes launch control · GMB · Brand transition · Influencer programme',
+    },
+    {
+      who: 'Zavis — build partner',
+      what: 'Developer and owner of the Marketing OS and Content OS',
+      items: 'Programmatic SEO · AI SEO · Content generation · Smile Club build · CRM automation',
+    },
+    {
+      who: 'Dr Luvi — Clinical Operations',
+      what: 'Clinical operations and the CRM, with automation from Zavis',
+      items: 'Customer base activation · Loyalty programme · Patient management workflows',
+    },
+    {
+      who: 'Gautam',
+      what: 'Collaboration on Smile Club and commercial rollout',
+      items: 'Smile Club selling motion · corporate and partner conversations',
+    },
+  ];
+  return (
+    <>
+      <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
+        Shown as one line rather than eleven, because eleven identical cards would misrepresent the work. The
+        register carried no owners — that was a gap in the register, not a gap in accountability. Every project sits
+        with one of four people.
+      </p>
+
+      <ul className="mt-6 space-y-5">
+        {owners.map((o) => (
+          <li key={o.who} className="border-t border-black/12 pt-4">
+            <p className="text-[13.5px] font-semibold text-[#0F1D2B]">{o.who}</p>
+            <p className="mt-1 text-[12.5px] text-black/60">{o.what}</p>
+            <p className="mt-2 max-w-[58ch] text-[12px] leading-relaxed text-black/45">{o.items}</p>
+          </li>
+        ))}
+      </ul>
+
+      <p className="mt-6 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
+        The task detail underneath the eleven headline rows tells the truer story: 34 done, 9 in progress, 46 open
+        of 89. The percentage field was never maintained; the tasks were.
       </p>
     </>
   );
