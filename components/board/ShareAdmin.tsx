@@ -12,6 +12,20 @@ import type { ShareLink, ShareScope } from '@/lib/board/shareLinks';
  * Revocation is instant: the public route re-validates the token on every
  * request, so there is no cached page to outlive the revoke.
  */
+/**
+ * Where each scope is actually served.
+ *
+ * The growth report and the handover live under /share/<scope>/<token>, but the
+ * investor viewer is its own route at /i/<token>. Building every URL from the
+ * scope name produced /share/funnel/<token>, which does not exist, so Copy and
+ * Open in the investor panel were handing out a dead link. The mapping is
+ * explicit here rather than inferred from the scope string, so adding a scope
+ * forces a decision about where it lives instead of silently guessing.
+ */
+function pathForScope(scope: string, token: string): string {
+  return scope === 'funnel' ? `/i/${token}` : `/share/${scope}/${token}`;
+}
+
 export function ShareAdmin({
   scope,
   links,
@@ -46,7 +60,13 @@ export function ShareAdmin({
           name="label"
           value={label}
           onChange={(e) => setLabel(e.target.value)}
-          placeholder={scope === 'growth' ? 'e.g. Board — Q3 2026' : 'e.g. Mr. Akbar — Aug leave'}
+          placeholder={
+              scope === 'growth'
+                ? 'e.g. Board, Q3 2026'
+                : scope === 'funnel'
+                  ? 'e.g. Mr. Akbar, or the name of one investor'
+                  : 'e.g. Mr. Akbar, Aug leave'
+            }
           className="min-w-[200px] flex-1 rounded-md border border-line bg-card px-2.5 py-1.5 text-[12.5px] text-ink placeholder:text-ink-ghost"
         />
         <button
@@ -65,7 +85,7 @@ export function ShareAdmin({
       ) : (
         <ul className="mt-3 space-y-2">
           {links.map((l) => (
-            <LinkRow key={l.id} link={l} url={`${origin}/share/${l.scope}/${l.token}`} />
+            <LinkRow key={l.id} link={l} url={`${origin}${pathForScope(l.scope, l.token)}`} />
           ))}
         </ul>
       )}

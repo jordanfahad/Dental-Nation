@@ -67,14 +67,14 @@ export default async function BoardReportAdminPage({
             links={growthLinks}
             origin={origin}
             title="Board share links"
-            blurb="Read-only, no login. Safe to open in a board meeting or forward to an investor — the page carries aggregate metrics only, never patient data."
+            blurb="Read-only, no login. Safe to open in a board meeting or forward to an investor: the page carries aggregate metrics only, never patient data."
           />
           <ShareAdmin
             scope="handover"
             links={handoverLinks}
             origin={origin}
             title="Handover links (Mr. Akbar only)"
-            blurb="A separate token for the leave handover, revocable independently of the board link. Not for board circulation — it references vendor and commercial matters."
+            blurb="A separate token for the leave handover, revocable independently of the board link. Not for board circulation, because it references vendor and commercial matters."
           />
           <div className="lg:col-span-2">
             <ShareAdmin
