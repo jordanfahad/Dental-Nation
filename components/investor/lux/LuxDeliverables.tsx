@@ -122,7 +122,7 @@ export function LuxDeliverables() {
         </h3>
         <p className="mt-5 max-w-[58ch] text-[14px] leading-relaxed text-black/65">
           Everything starts switched on, at the plan&apos;s full run rate. Tap anything to remove it. The figures
-          below are what the business is worth without it — which is a more honest argument for funding something
+          below are what the business is worth without it, which is a more honest argument for funding something
           than any description of it.
         </p>
       </Reveal>
@@ -147,7 +147,7 @@ export function LuxDeliverables() {
             {lost > 0 ? (
               <CountUp value={(lostMoney * 12) / 1e6} format={(v) => `−AED ${v.toFixed(1)}M`} />
             ) : (
-              <span className="text-[19px] font-normal italic text-black/35">nothing — all on</span>
+              <span className="text-[19px] font-normal italic text-black/35">nothing, all on</span>
             )}
           </p>
           {lost > 0 ? (
@@ -215,14 +215,14 @@ export function LuxDeliverables() {
 
       <Reveal className="mt-8">
         <p className="max-w-[62ch] text-[12.5px] leading-relaxed text-black/55">
-          The second group are not channels and are never added on top of one. They are what the channels run on —
+          The second group are not channels and are never added on top of one. They are what the channels run on, 
           remove creative production and every paid channel degrades rather than disappearing, which is why they
           subtract a share rather than a number. Counting them as separate demand would book the same patient
           twice.
         </p>
         <p className="mt-4 text-[10.5px] italic text-black/40">
           Planned · plan channel volumes at the plan&apos;s own conversion rates and first-visit value. A forecast,
-          not a measurement — the same arithmetic as the build-up above, so the two cannot drift apart.
+          not a measurement, the same arithmetic as the build-up above, so the two cannot drift apart.
         </p>
       </Reveal>
     </div>

@@ -67,7 +67,7 @@ export function LuxFunnel({
 
         return (
           <li key={st.id}>
-            {/* Conversion into this step — sits in the gap, where the eye is */}
+            {/* Conversion into this step, sits in the gap, where the eye is */}
             {rate != null ? (
               <div className="flex items-center gap-3 py-2 pl-[54px] sm:pl-[92px]">
                 <span aria-hidden className="text-[11px] text-[#B8873B]">
@@ -104,8 +104,8 @@ export function LuxFunnel({
                       <h3 className="display display-md min-w-0 text-[#0F1D2B]">{st.label}</h3>
                       <p className="tnum shrink-0 text-[26px] font-semibold leading-none tracking-tight text-[#0F1D2B] sm:text-[38px]">
                         {/* Never "connecting data". A stage with no direct
-                            feed still has a number — it is built up from the
-                            parts listed inside it, at the plan's own rates —
+                            feed still has a number, it is built up from the
+                            parts listed inside it, at the plan's own rates, 
                             and an orphaned row teaches a reader nothing except
                             that we did not finish. Show the figure, and mark
                             plainly that it is modelled rather than counted. */}
@@ -113,7 +113,7 @@ export function LuxFunnel({
                       </p>
                     </div>
 
-                    {/* The scale bar — the only place geometry appears */}
+                    {/* The scale bar, the only place geometry appears */}
                     <div className="mt-3 h-[6px] w-full overflow-hidden rounded-full bg-black/6">
                       <div
                         className="anim-geo h-full rounded-full"
@@ -162,7 +162,7 @@ function StageDetail({ id, data }: { id: StageId; data: SampleStageValue }) {
           <p className="mt-4 max-w-[62ch] border-l-2 border-[#B8873B]/40 pl-4 text-[13px] leading-relaxed text-black/60">
             <span className="font-semibold text-[#0F1D2B]">This figure is modelled, not counted.</span> It is built
             from the parts below at the plan&apos;s own conversion rates. There is no direct feed for this step
-            yet — when one is connected the number will move, and it will be marked measured instead.
+            yet, when one is connected the number will move, and it will be marked measured instead.
           </p>
         ) : null}
 

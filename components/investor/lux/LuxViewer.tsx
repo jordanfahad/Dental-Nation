@@ -95,7 +95,7 @@ export function LuxViewer({
 
       <div className="no-print sticky top-0 z-40 border-b border-[#B8873B]/25 bg-[#F7F5EF]/92 px-5 py-2 backdrop-blur">
         <p className="eyebrow-lux text-center text-[#B8873B]">
-          Acts II, IV, V — live data · elsewhere — the plan
+          Acts II, IV, V, live data · elsewhere, the plan
         </p>
       </div>
 
@@ -108,14 +108,14 @@ export function LuxViewer({
             <h1 className="display display-xl mt-6 max-w-[14ch] text-white">How the growth machine works</h1>
             <div className="rule-gold mt-10 w-[180px]" />
             <p className="mt-8 max-w-[48ch] text-[15px] leading-relaxed text-white/65 sm:text-[17px]">
-              How people find us, book, arrive, get treated — and what that produces. Every step opens, and every
+              How people find us, book, arrive, get treated, and what that produces. Every step opens, and every
               figure says where it came from and whether anyone measured it.
             </p>
           </Reveal>
         </div>
       </section>
 
-      {/* ══ ACT II — what the money built ════════════════════════════════ */}
+      {/* ══ ACT II, what the money built ════════════════════════════════ */}
       <section id="estate" className="mx-auto max-w-[1100px] scroll-mt-16 px-5 py-20 sm:px-8 sm:py-28">
         <Reveal>
           <p className="eyebrow-lux text-black/40">Act II · What the money built</p>
@@ -133,7 +133,7 @@ export function LuxViewer({
         <Reveal className="mt-16 max-w-[58ch] border-t border-black/12 pt-8">
           <p className="text-[16px] leading-relaxed text-black/75">
             Tap any line below to see what it is, what we could not do before it existed, roughly how long it took
-            to build, and — where one exists — a link to open it and look for yourself.
+            to build, and, where one exists, a link to open it and look for yourself.
           </p>
         </Reveal>
 
@@ -153,20 +153,20 @@ export function LuxViewer({
         <Reveal className="mt-16">
           <div className="rule-gold w-full" />
           <p className="mt-7 max-w-[58ch] text-[13.5px] leading-relaxed text-black/55">
-            Every photograph on this page sits inside the thing it is evidence for — open a line above and its
+            Every photograph on this page sits inside the thing it is evidence for, open a line above and its
             screenshots are there, with the address they were taken from and the date. Nothing here is a mockup.
           </p>
         </Reveal>
       </section>
 
-      {/* ══ DID IT WORK — the attribution chain ══════════════════════════ */}
+      {/* ══ DID IT WORK, the attribution chain ══════════════════════════ */}
       <section id="worked" className="act-dark scroll-mt-16">
         <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 sm:py-28">
           <DidItWork live={live} />
         </div>
       </section>
 
-      {/* ══ ACT III — the journey ════════════════════════════════════════ */}
+      {/* ══ ACT III, the journey ════════════════════════════════════════ */}
       <section id="journey" className="mx-auto max-w-[1100px] scroll-mt-16 px-5 pb-24 sm:px-8">
         <Reveal>
           <div className="rule-gold w-full" />
@@ -192,14 +192,14 @@ export function LuxViewer({
           </div>
           <p className="mt-5 max-w-[56ch] text-[13.5px] leading-relaxed text-black/55">
             These stage figures are the plan&apos;s shape, not a measurement. No join exists anywhere between a
-            marketing channel and a treatment bill — closing that is the single most valuable fix available to us.
+            marketing channel and a treatment bill, closing that is the single most valuable fix available to us.
           </p>
         </Reveal>
 
         <LuxFunnel data={data} openStage={openStage} onOpenDetail={setOpenStage} />
       </section>
 
-      {/* ══ ACT IV — the products ════════════════════════════════════════ */}
+      {/* ══ ACT IV, the products ════════════════════════════════════════ */}
       <section id="product" className="act-dark scroll-mt-16">
         <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 sm:py-28">
           <Reveal>
@@ -214,7 +214,7 @@ export function LuxViewer({
               {t
                 ? `${t.bills} bills at Dental Nation Al Wasl between ${fmtDate(t.firstBill)} and ${fmtDate(t.lastBill)}.`
                 : 'Billing figures are not reachable from here right now.'}{' '}
-              It is one clinic — Al Maher has no synced practice system, so none of this speaks for it.
+              It is one clinic, Al Maher has no synced practice system, so none of this speaks for it.
             </p>
             {t ? (
               <p className="mt-3">
@@ -246,8 +246,8 @@ export function LuxViewer({
                 Billing is not collection. Of AED{' '}
                 {Math.round(live.collection.orthoBilled + live.collection.otherBilled).toLocaleString('en-US')} billed,
                 AED {Math.round(live.collection.outstanding).toLocaleString('en-US')} has not yet been received.
-                Orthodontic contracts — the treatments carrying most of the revenue — are collected at{' '}
-                {live.collection.orthoPct ?? '—'}%, against {live.collection.otherPct ?? '—'}% on everything else.
+                Orthodontic contracts, the treatments carrying most of the revenue, are collected at{' '}
+                {live.collection.orthoPct ?? ', '}%, against {live.collection.otherPct ?? ', '}% on everything else.
               </p>
               <p className="mt-4 text-[12px] italic leading-relaxed text-white/45">
                 Orthodontic work is paid in instalments across a treatment that runs for months, so a low collection
@@ -272,13 +272,13 @@ export function LuxViewer({
         </div>
       </section>
 
-      {/* ══ ACT V — what we spent ════════════════════════════════════════ */}
+      {/* ══ ACT V, what we spent ════════════════════════════════════════ */}
       <section id="channel" className="mx-auto max-w-[1100px] scroll-mt-16 px-5 py-20 sm:px-8 sm:py-28">
         <Reveal>
           <p className="eyebrow-lux text-black/40">Act V · What we spent, and what it bought</p>
           <h2 className="display display-lg mt-5 max-w-[19ch]">Every dirham we can account for, and what it returned</h2>
           <p className="mt-7 max-w-[58ch] text-[15px] leading-relaxed text-black/70">
-            Open any line to see what it bought. Two of these ran and were stopped — they are not untried ideas, and
+            Open any line to see what it bought. Two of these ran and were stopped, they are not untried ideas, and
             the waterfall that follows asks you to switch them back on knowing that.
           </p>
         </Reveal>
@@ -295,14 +295,14 @@ export function LuxViewer({
         />
       </section>
 
-      {/* ══ ACT VI — the waterfall ═══════════════════════════════════════ */}
+      {/* ══ ACT VI, the waterfall ═══════════════════════════════════════ */}
       <section id="worth" className="act-dark scroll-mt-16">
         <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 sm:py-28">
           <Reveal>
             <p className="eyebrow-lux text-[#D9B778]">Act VI · What each remaining action buys</p>
             <h2 className="display display-lg mt-5 max-w-[18ch] text-white">Every action, translated into patients</h2>
             <p className="mt-6 max-w-[54ch] text-[14.5px] leading-relaxed text-white/60">
-              Everything in this act is the plan&apos;s arithmetic, not a measurement — including the starting bar.
+              Everything in this act is the plan&apos;s arithmetic, not a measurement, including the starting bar.
               Switch an action on to see what the plan says it adds; switch it off and watch the target fail to
               arrive. That gap is what funding it buys.
             </p>
@@ -324,7 +324,7 @@ export function LuxViewer({
 
           <Reveal className="mt-12">
             <div className="rule-gold w-full" />
-            <p className="eyebrow-lux mt-7 text-[#D9B778]">Counted already — never added on top</p>
+            <p className="eyebrow-lux mt-7 text-[#D9B778]">Counted already, never added on top</p>
             <p className="mt-4 max-w-[58ch] text-[14px] leading-relaxed text-white/65">
               These are the reason the numbers above happen, not extra numbers beside them. Summing them onto the
               build-up would book the same patient twice, so the page refuses to do it.
@@ -341,7 +341,7 @@ export function LuxViewer({
         </div>
       </section>
 
-      {/* ══ ACT VII — the ask ════════════════════════════════════════════ */}
+      {/* ══ ACT VII, the ask ════════════════════════════════════════════ */}
       <section id="ask" className="mx-auto max-w-[1100px] scroll-mt-16 px-5 py-20 sm:px-8 sm:py-28">
         <Reveal>
           <p className="eyebrow-lux text-black/40">Act VII · The ask</p>
@@ -381,7 +381,7 @@ export function LuxViewer({
                 {base.roasLow.toFixed(2)}–{base.roasHigh.toFixed(2)}×
               </p>
               <p className="mt-3 max-w-[24ch] text-[12px] leading-relaxed text-black/45">
-                returned on media, first visit only — before any repeat treatment
+                returned on media, first visit only, before any repeat treatment
               </p>
             </div>
           </div>
@@ -416,14 +416,14 @@ export function LuxViewer({
         </Reveal>
       </section>
 
-      {/* ══ ACT VIII — who runs it ═══════════════════════════════════════ */}
+      {/* ══ ACT VIII, who runs it ═══════════════════════════════════════ */}
       <section id="team" className="act-dark scroll-mt-16">
         <div className="mx-auto max-w-[1100px] px-5 py-20 sm:px-8 sm:py-28">
           <Reveal>
             <p className="eyebrow-lux text-[#D9B778]">Act VIII · Who runs it</p>
             <h2 className="display display-lg mt-5 max-w-[20ch] text-white">The channels do not run themselves</h2>
             <p className="mt-6 max-w-[54ch] text-[14.5px] leading-relaxed text-white/60">
-              Each person and system owns a part of the plan. These are not extra patients on top of the build-up —
+              Each person and system owns a part of the plan. These are not extra patients on top of the build-up, 
               they are the patients inside it that stop arriving if the work is not done.
             </p>
           </Reveal>
@@ -452,7 +452,7 @@ export function LuxViewer({
                   // Never run through toPatients(): these are people we already
                   // treat, and a new-patient arrival rate does not apply to them.
                   <p className="tnum mt-3 text-[15px] font-semibold text-[#D9B778]">
-                    Owns {i.monthlyLeads.toLocaleString('en-US')} recall interactions a month — patients we already
+                    Owns {i.monthlyLeads.toLocaleString('en-US')} recall interactions a month, patients we already
                     have
                   </p>
                 ) : i.monthlyLeads > 0 ? (
@@ -481,7 +481,7 @@ export function LuxViewer({
 }
 
 function fmtDate(d: string | null): string {
-  if (!d) return '—';
+  if (!d) return ', ';
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(
     new Date(d),
   );
@@ -511,11 +511,11 @@ function FamilyDetail({ family, live }: { family: string; live: LiveFacts }) {
           the largest contract is by definition one identifiable person.
         </p>
         <p className="mt-4 max-w-[62ch] text-[13px] leading-relaxed text-white/60">
-          The 96 follow-up visit lines look like revenue and are not — 93 of them are billed at zero, because the
+          The 96 follow-up visit lines look like revenue and are not, 93 of them are billed at zero, because the
           visits are bundled into the contract. They are the cost of delivering it.
         </p>
         <p className="mt-5 text-[10.5px] italic text-white/40">
-          Measured · inv.v_treatment_mix_agg — aggregate-only, families under 40 line items folded
+          Measured · inv.v_treatment_mix_agg, aggregate-only, families under 40 line items folded
         </p>
       </>
     );
@@ -535,11 +535,11 @@ function FamilyDetail({ family, live }: { family: string; live: LiveFacts }) {
     <>
       <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-white/75">
         Everything outside the named families is deliberately shown as one line. Broken out, several of these groups
-        contain so few items that a single row would describe one identifiable patient — so the grouping is enforced
+        contain so few items that a single row would describe one identifiable patient, so the grouping is enforced
         in the database, not chosen in the page.
       </p>
       <p className="mt-5 text-[10.5px] italic text-white/40">
-        Measured · inv.v_treatment_mix_agg — the fold is a HAVING clause, not a display rule
+        Measured · inv.v_treatment_mix_agg, the fold is a HAVING clause, not a display rule
       </p>
     </>
   );
@@ -564,7 +564,7 @@ const ESTATE_ROWS: LedgerRow[] = [
     plates: ['site-home', 'site-services', 'site-implants', 'site-aligners', 'site-emergency', 'site-clinics', 'site-tosun', 'site-amc', 'site-dentists', 'site-blog', 'site-contact'],
     label: 'The website',
     unit: 'pages live, English and Arabic',
-    caption: 'the front door — every advert we run points here',
+    caption: 'the front door, every advert we run points here',
     figure: { factId: 'site.urls' },
     bar: 1,
     state: 'LIVE',
@@ -575,7 +575,7 @@ const ESTATE_ROWS: LedgerRow[] = [
       <>
         <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
           A page for every treatment, a profile for every dentist, and a separate front door for each of the three
-          clinics — in English and Arabic, with booking built in. Before it, there was nowhere for a paid click to
+          clinics, in English and Arabic, with booking built in. Before it, there was nowhere for a paid click to
           land that could actually take a booking.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
@@ -586,7 +586,7 @@ const ESTATE_ROWS: LedgerRow[] = [
         <p className="eyebrow-lux mt-7 mb-3 text-black/35">Where the page count goes</p>
         <ol className="space-y-3">
           {[
-            { n: '128', t: 'Live today', d: 'Hand-built pages — every treatment, dentist and clinic.' },
+            { n: '128', t: 'Live today', d: 'Hand-built pages, every treatment, dentist and clinic.' },
             { n: '14,000', t: 'The first Marketing OS push', d: 'Programmatic pages generated from the approved master records, already built and waiting on the approval step.' },
             { n: '300,000', t: 'The target this year', d: 'A page for every treatment, in every area, in both languages. At that scale organic stops being a channel and becomes the moat.' },
           ].map((r) => (
@@ -650,7 +650,7 @@ const ESTATE_ROWS: LedgerRow[] = [
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
           Twenty-three bookings are attributed to it so far. How many of the conversations were patients is not
-          recorded — suppliers and wrong numbers are inside the count — and response time is not yet reliably
+          recorded, suppliers and wrong numbers are inside the count, and response time is not yet reliably
           measurable, because the export reports it three ways that disagree with each other.
         </p>
       </>
@@ -680,10 +680,10 @@ const ESTATE_ROWS: LedgerRow[] = [
           the answer was already out of date by the time it arrived.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
-          The number beside this row is how many times it has done that — every fifteen minutes, day and night,
-          since 17 June, without a gap. Each run reaches out to nineteen separate sources — Google Ads, Meta,
+          The number beside this row is how many times it has done that, every fifteen minutes, day and night,
+          since 17 June, without a gap. Each run reaches out to nineteen separate sources, Google Ads, Meta,
           Google Analytics, Search Console, the practice management system, the WhatsApp CRM, the booking widget
-          and the group&apos;s own sheets — pulls what changed, reconciles it and writes it into one place. It is
+          and the group&apos;s own sheets, pulls what changed, reconciles it and writes it into one place. It is
           not a page view counter; it is the number of times the business has taken its own pulse.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
@@ -692,7 +692,7 @@ const ESTATE_ROWS: LedgerRow[] = [
           why the numbers in a board pack and the numbers management works from are now the same numbers.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
-          The link below opens the live control room — the board view of it, reading the same data at the same
+          The link below opens the live control room, the board view of it, reading the same data at the same
           fifteen-minute refresh. It needs no login and no password. It is a read-only view built specifically to
           be shared outside the company, and it can be switched off at any moment without touching anything else.
         </p>
@@ -717,14 +717,14 @@ const ESTATE_ROWS: LedgerRow[] = [
       <>
         <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
           This is the cheapest demand in the entire plan, because a page keeps earning long after the advertising
-          spend stops. Programmatic SEO — software that generates a page for every treatment and every area at once,
-          instead of writing them one at a time — is built and live, and the Content OS behind it is producing right
+          spend stops. Programmatic SEO, software that generates a page for every treatment and every area at once,
+          instead of writing them one at a time, is built and live, and the Content OS behind it is producing right
           now: sixty articles in flight across ten content pillars, each passing its own quality check before it can
           be scheduled.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
           The engine is running and pages are going live as this is read. The one thing to watch is the approval
-          step in front of publication — it has no named reviewer, which is why the measured publish rate has sat
+          step in front of publication, it has no named reviewer, which is why the measured publish rate has sat
           below target since 12 June. Naming one person converts sixty finished articles into sixty live pages.
         </p>
       </>
@@ -744,7 +744,7 @@ const ESTATE_ROWS: LedgerRow[] = [
     detail: (
       <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
         Most clinic websites ask a patient to know what treatment they need before they can book. This asks what is
-        wrong and guides them to the right appointment — which matters most for the people worth the most, because
+        wrong and guides them to the right appointment, which matters most for the people worth the most, because
         someone who does not yet know they need orthodontic work will never search for it by name.
       </p>
     ),
@@ -754,7 +754,7 @@ const ESTATE_ROWS: LedgerRow[] = [
     plates: ['product-smile-club', 'dashboard-smileclub'],
     label: 'Smile Club',
     unit: 'a year, or AED 69 a month',
-    caption: 'a paid membership — the only recurring revenue in the group',
+    caption: 'a paid membership, the only recurring revenue in the group',
     figure: { factId: 'smileclub.price_year' },
     bar: 0.8,
     state: 'LIVE',
@@ -764,12 +764,12 @@ const ESTATE_ROWS: LedgerRow[] = [
       <>
         <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
           Live on its own subdomain at AED 799 a year, or AED 69 a month. Everything else in this business earns
-          once per visit; this is the one thing that earns every year — and it is the product any corporate or
+          once per visit; this is the one thing that earns every year, and it is the product any corporate or
           school agreement would be sold on.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
-          Members are not yet counted anywhere, so the one number that matters most about it — how many people have
-          joined — is the number this page cannot give you. What is missing is selling it and instrumenting it, not
+          Members are not yet counted anywhere, so the one number that matters most about it, how many people have
+          joined, is the number this page cannot give you. What is missing is selling it and instrumenting it, not
           building it.
         </p>
       </>
@@ -794,7 +794,7 @@ const ESTATE_ROWS: LedgerRow[] = [
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
           Neither the old agency cost nor the in-house cost is recorded in any system, so the saving is real but not
-          quantified — and this page will not put a number on it.
+          quantified, and this page will not put a number on it.
         </p>
       </>
     ),
@@ -853,7 +853,7 @@ const ESTATE_ROWS: LedgerRow[] = [
     owner: 'Zavis',
     detail: (
       <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        Deciding what to measure is done. Wiring up the instruments is not — every one of the fifteen outcome
+        Deciding what to measure is done. Wiring up the instruments is not, every one of the fifteen outcome
         measures, including all six for Smile Club, has no data behind it yet. Until that lands, some outcome
         reporting stays manual.
       </p>
@@ -882,11 +882,11 @@ const ESTATE_ROWS: LedgerRow[] = [
         <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
           Nine months, from the first campaign on 24 November 2025 to today. Inside that: six months on the
           website, two and a half on the Marketing Operating System, two on the CRM and its segments, and the rest
-          scaled by relative scope. They overlapped — the estate was built in parallel, not one piece after
+          scaled by relative scope. They overlapped, the estate was built in parallel, not one piece after
           another, which is why nine months of calendar time contains more than nine months of work.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
-          These are considered estimates, not timesheets — nobody logged hours against any of it. An hour-level
+          These are considered estimates, not timesheets, nobody logged hours against any of it. An hour-level
           figure would be invented precision, so this page does not offer one.
         </p>
       </>
@@ -907,9 +907,9 @@ const ESTATE_ROWS: LedgerRow[] = [
 function GoogleConversionDetail() {
   const rows = [
     { t: 'Get Directions', v: '1,212', d: 'Someone navigating to a clinic. The strongest offline intent Google records.' },
-    { t: 'Calls', v: '278', d: 'A call placed straight from the ad — a person on the phone to reception.' },
+    { t: 'Calls', v: '278', d: 'A call placed straight from the ad, a person on the phone to reception.' },
     { t: 'Clicks to the website', v: '1,107', d: 'Landing on a page where they can book.' },
-    { t: 'Cross-network', v: '24,962', d: 'Reach across Google’s properties. Interest, not contact — deliberately excluded from the figure above.' },
+    { t: 'Cross-network', v: '24,962', d: 'Reach across Google’s properties. Interest, not contact, deliberately excluded from the figure above.' },
   ];
   return (
     <>
@@ -934,7 +934,7 @@ function GoogleConversionDetail() {
       <div className="mt-6 border-l-2 border-[#B8873B]/50 pl-5">
         <p className="max-w-[60ch] text-[13px] leading-relaxed text-black/70">
           Turning that into visits: every one of the 278 calls counted as a genuine enquiry, plus 12% of the
-          direction taps — the conservative end of the published range, because many are repeat views by people
+          direction taps, the conservative end of the published range, because many are repeat views by people
           already coming. That gives roughly{' '}
           <span className="font-semibold text-[#0F1D2B]">424 clinic visits</span> from Google. At 20% it would be
           520.
@@ -956,11 +956,11 @@ function GoogleConversionDetail() {
  */
 function SegmentsDetail() {
   const rows = [
-    { t: 'Overdue a check-up', d: 'Patients we have already treated who are past their recall date. The cheapest appointment in dentistry — they know us and we know them.' },
+    { t: 'Overdue a check-up', d: 'Patients we have already treated who are past their recall date. The cheapest appointment in dentistry, they know us and we know them.' },
     { t: 'Enquired, never booked', d: 'People who asked and went quiet. Already paid for once through advertising; recovering any of them costs nothing further.' },
     { t: 'Started treatment, did not finish', d: 'Part-way through a plan. Clinically important and commercially the largest single balance we carry.' },
     { t: 'Families of existing patients', d: 'One patient is usually a household. The cheapest growth available anywhere in the business.' },
-    { t: 'Smile Club members', d: 'The membership base — the group we should be talking to most and currently count least.' },
+    { t: 'Smile Club members', d: 'The membership base, the group we should be talking to most and currently count least.' },
   ];
   return (
     <>
@@ -981,7 +981,7 @@ function SegmentsDetail() {
 
       <p className="mt-6 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
         The constraint was never building them. It is that using a segment needs creative to send and someone to
-        approve it — the same two bottlenecks that stopped the search engine publishing. Fix those once and both
+        approve it, the same two bottlenecks that stopped the search engine publishing. Fix those once and both
         move together.
       </p>
     </>
@@ -1008,7 +1008,7 @@ function TheTwoObjections() {
             &ldquo;That is a forty-fold increase in spend.&rdquo;
           </p>
           <p className="mt-3 max-w-[46ch] text-[13.5px] leading-relaxed text-black/65">
-            It is — and the current AED 7,000 a month is not a budget, it is a holding pattern. Spend was
+            It is, and the current AED 7,000 a month is not a budget, it is a holding pattern. Spend was
             deliberately held flat while the conversion side was built, because buying traffic into a funnel that
             leaks is how marketing money disappears.
           </p>
@@ -1029,7 +1029,7 @@ function TheTwoObjections() {
             &ldquo;Volume is at a fifth of the target.&rdquo;
           </p>
           <p className="mt-3 max-w-[46ch] text-[13.5px] leading-relaxed text-black/65">
-            Also true — and it is the arithmetic you would expect. The target assumes the full media budget; we are
+            Also true, and it is the arithmetic you would expect. The target assumes the full media budget; we are
             running roughly two per cent of it. Against the budget actually spent, volume is running{' '}
             <span className="font-semibold text-[#0F1D2B]">ahead</span> of the plan&apos;s efficiency, not behind
             it.
@@ -1047,7 +1047,7 @@ function TheTwoObjections() {
 
       <p className="mt-9 max-w-[64ch] border-l-2 border-[#B8873B]/50 pl-5 text-[13.5px] leading-relaxed text-black/70">
         The honest summary: the machine is built and the unit economics are better than the plan assumed. What has
-        not been proved is that they hold at forty times the volume — which is exactly what a tranched release,
+        not been proved is that they hold at forty times the volume, which is exactly what a tranched release,
         measured against the enquiry cost above, is designed to find out early and cheaply.
       </p>
     </Reveal>
@@ -1075,10 +1075,10 @@ function DidItWork({ live }: { live: LiveFacts }) {
   const widget = g['ga.widget_views'] ?? 944;
 
   const chain = [
-    { n: '01', t: 'They saw the ads', v: '1,490', d: 'contact actions on Google — 1,212 taps for directions, 278 calls placed from an ad' },
-    { n: '02', t: 'They came to the site', v: sessions.toLocaleString('en-US'), d: `visits — ${newUsers.toLocaleString('en-US')} by people who had never been before` },
-    { n: '03', t: 'They opened the booking widget', v: widget.toLocaleString('en-US'), d: 'widget opens — and 89% of those who started choosing a visit went on to pick a treatment' },
-    { n: '04', t: 'They asked for treatment', v: leads.toLocaleString('en-US'), d: 'enquiry events in the last 28 days — repeats from one person are counted separately' },
+    { n: '01', t: 'They saw the ads', v: '1,490', d: 'contact actions on Google, 1,212 taps for directions, 278 calls placed from an ad' },
+    { n: '02', t: 'They came to the site', v: sessions.toLocaleString('en-US'), d: `visits, ${newUsers.toLocaleString('en-US')} by people who had never been before` },
+    { n: '03', t: 'They opened the booking widget', v: widget.toLocaleString('en-US'), d: 'widget opens, and 89% of those who started choosing a visit went on to pick a treatment' },
+    { n: '04', t: 'They asked for treatment', v: leads.toLocaleString('en-US'), d: 'enquiry events in the last 28 days. Repeats from one person are counted separately' },
   ];
 
   return (
@@ -1087,7 +1087,7 @@ function DidItWork({ live }: { live: LiveFacts }) {
         <p className="eyebrow-lux text-[#D9B778]">The question everything else depends on</p>
         <h2 className="display display-lg mt-5 max-w-[17ch] text-white">Did the marketing actually work?</h2>
         <p className="mt-7 max-w-[58ch] text-[15px] leading-relaxed text-white/70">
-          Yes — measurably, up to the point where our instruments currently stop. Here is the whole chain, in the
+          Yes, measurably, up to the point where our instruments currently stop. Here is the whole chain, in the
           last twenty-eight days, with nothing inferred until the final step.
         </p>
       </Reveal>
@@ -1113,7 +1113,7 @@ function DidItWork({ live }: { live: LiveFacts }) {
             <p className="eyebrow-lux text-[#D9B778]">Cost per enquiry event</p>
             <p className="display display-md mt-3 text-[#D9B778]">AED 28</p>
             <p className="mt-2 max-w-[30ch] text-[12px] leading-relaxed text-white/55">
-              against the plan&apos;s own assumption of AED 161 — and this is a{' '}
+              against the plan&apos;s own assumption of AED 161, and this is a{' '}
               <span className="font-semibold text-white">floor, not the answer</span>: repeat enquiries sit inside
               the denominator, and the partner&apos;s fee sits outside the numerator. Even at four times this it
               clears the plan.
@@ -1125,7 +1125,7 @@ function DidItWork({ live }: { live: LiveFacts }) {
               {Math.round((paidConv / 550) * 100)}%
             </p>
             <p className="mt-2 max-w-[26ch] text-[12px] leading-relaxed text-white/55">
-              from 33% of the visits — paid converts at roughly twice the rate of everything else
+              from 33% of the visits, paid converts at roughly twice the rate of everything else
             </p>
           </div>
           <div>
@@ -1142,7 +1142,7 @@ function DidItWork({ live }: { live: LiveFacts }) {
 
       <Reveal className="mt-12 max-w-[64ch] border-l-2 border-[#B8873B]/50 pl-5">
         <p className="text-[14.5px] leading-relaxed text-white/80">
-          Read the enquiry figure carefully. It counts enquiry EVENTS, not people — someone who enquires twice
+          Read the enquiry figure carefully. It counts enquiry EVENTS, not people, someone who enquires twice
           appears twice, and so does a form re-submitted after an error. The distinct-person count is being
           captured from today; until a full period has passed, treat this as the ceiling on unique enquirers. The
           same caveat applies to the cost per enquiry below: AED 28 is a floor, not the answer.
@@ -1151,7 +1151,7 @@ function DidItWork({ live }: { live: LiveFacts }) {
           And where it stops entirely: we can follow a person from an advert to an enquiry, but not yet from that
           enquiry to the bill they eventually paid. That join costs less than one month of the proposed media
           budget and converts every forecast on this page into a measurement. It is the first thing we would spend
-          the next round on — ahead of any media.
+          the next round on, ahead of any media.
         </p>
       </Reveal>
 
@@ -1177,17 +1177,17 @@ function DidItWork({ live }: { live: LiveFacts }) {
 function ProjectOwnership() {
   const owners = [
     {
-      who: 'Fahad — Marketing Head',
+      who: 'Fahad, Marketing Head',
       what: 'Growth marketing and performance',
       items: 'Performance Marketing · Five Lanes launch control · GMB · Brand transition · Influencer programme',
     },
     {
-      who: 'Zavis — build partner',
+      who: 'Zavis, build partner',
       what: 'Developer and owner of the Marketing OS and Content OS',
       items: 'Programmatic SEO · AI SEO · Content generation · Smile Club build · CRM automation',
     },
     {
-      who: 'Dr Luvi — Clinical Operations',
+      who: 'Dr Luvi, Clinical Operations',
       what: 'Clinical operations and the CRM, with automation from Zavis',
       items: 'Customer base activation · Loyalty programme · Patient management workflows',
     },
@@ -1201,7 +1201,7 @@ function ProjectOwnership() {
     <>
       <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
         Shown as one line rather than eleven, because eleven identical cards would misrepresent the work. The
-        register carried no owners — that was a gap in the register, not a gap in accountability. Every project sits
+        register carried no owners, that was a gap in the register, not a gap in accountability. Every project sits
         with one of four people.
       </p>
 
@@ -1281,7 +1281,7 @@ function ExecutionImpact() {
       </h3>
       <p className="mt-5 max-w-[58ch] text-[14px] leading-relaxed text-white/60">
         Every month, at full run rate. These are the plan&apos;s own rates applied to the plan&apos;s own channel
-        volumes — a forecast, not a measurement — but the gap between the first column and the third is the whole
+        volumes, a forecast, not a measurement, but the gap between the first column and the third is the whole
         of what the next round of funding buys.
       </p>
 
@@ -1325,8 +1325,8 @@ function ExecutionImpact() {
       </div>
 
       <p className="mt-10 max-w-[62ch] border-l-2 border-[#B8873B]/50 pl-5 text-[14px] leading-relaxed text-white/75">
-        Finishing what is already in flight — restarting two paused campaigns, unblocking the search engine,
-        switching on the segments already built — takes the business from{' '}
+        Finishing what is already in flight, restarting two paused campaigns, unblocking the search engine,
+        switching on the segments already built, takes the business from{' '}
         <span className="font-semibold text-white">{toPatients(liveLeads).toLocaleString('en-US')}</span> to{' '}
         <span className="font-semibold text-[#D9B778]">{toPatients(pipeLeads).toLocaleString('en-US')}</span>{' '}
         patients a month. None of that requires anything new to be invented; it requires the things already built to
@@ -1335,7 +1335,7 @@ function ExecutionImpact() {
 
       <p className="mt-5 text-[10.5px] italic text-white/40">
         Planned · plan channel volumes at the plan&apos;s conversion rates and first-visit value. Forecast, not
-        measurement — no channel-to-bill join exists yet.
+        measurement, no channel-to-bill join exists yet.
       </p>
     </Reveal>
   );
@@ -1355,12 +1355,12 @@ function MarketingOsLayers() {
     {
       n: '01',
       t: 'Strategy and brand',
-      d: 'What Dental Nation stands for and how it speaks — premium but accessible, clinically responsible, booking always the priority.',
+      d: 'What Dental Nation stands for and how it speaks, premium but accessible, clinically responsible, booking always the priority.',
     },
     {
       n: '02',
       t: 'One master record per topic',
-      d: 'Every treatment, offer, dentist and clinic has a single approved version with an owner, a reviewer, an effective date and a review date — instead of four conflicting copies across the website, a deck and a campaign.',
+      d: 'Every treatment, offer, dentist and clinic has a single approved version with an owner, a reviewer, an effective date and a review date, instead of four conflicting copies across the website, a deck and a campaign.',
     },
     {
       n: '03',
@@ -1375,7 +1375,7 @@ function MarketingOsLayers() {
     {
       n: '05',
       t: 'Governance and measurement',
-      d: 'Nothing is finished because a file was delivered. Six approval gates — clinical, commercial, operations, legal, brand and technical — then publishing checks, measurement and a scheduled refresh.',
+      d: 'Nothing is finished because a file was delivered. Six approval gates, clinical, commercial, operations, legal, brand and technical, then publishing checks, measurement and a scheduled refresh.',
     },
   ];
   return (
@@ -1387,7 +1387,7 @@ function MarketingOsLayers() {
       </p>
       <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
         It is owned, not rented. If the vendor relationship ended tomorrow the infrastructure and the data stay with
-        the group — the difference between an asset and a subscription. A voice agent is built and still in testing.
+        the group, the difference between an asset and a subscription. A voice agent is built and still in testing.
       </p>
 
       <p className="eyebrow-lux mt-7 mb-4 text-black/35">The five layers</p>
@@ -1405,7 +1405,7 @@ function MarketingOsLayers() {
 
       <p className="mt-6 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
         A twelve-step workflow runs through all five, from intake and source validation to clinical review,
-        publishing checks and a scheduled refresh — so a page that goes stale is caught by the system rather than by
+        publishing checks and a scheduled refresh, so a page that goes stale is caught by the system rather than by
         a patient.
       </p>
 
@@ -1432,7 +1432,7 @@ function WidgetFlow() {
   return (
     <>
       <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        If the booking form breaks, every dirham of advertising spent that day is wasted — and normally nobody finds
+        If the booking form breaks, every dirham of advertising spent that day is wasted, and normally nobody finds
         out until a patient complains. So a robot checks it for us, continuously:
       </p>
 
@@ -1460,7 +1460,7 @@ function WidgetFlow() {
 const CHANNEL_ROWS: LedgerRow[] = [
   {
     id: 'google-mar13',
-    label: 'Google — the March campaign',
+    label: 'Google, the March campaign',
     unit: 'spent on the March campaign',
     caption: 'still running, and carrying 84% of all recorded conversions',
     figure: { factId: 'google.mar13' },
@@ -1477,7 +1477,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
   },
   {
     id: 'google-search',
-    label: 'Google — search campaigns',
+    label: 'Google, search campaigns',
     unit: 'across seven search campaigns',
     caption: 'seven campaigns, 49 recorded conversions',
     figure: { factId: 'google.search_lifetime' },
@@ -1487,7 +1487,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
     detail: (
       <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
         AED 959.72 per recorded conversion. Against a median orthodontic contract of AED 7,325 that can still work
-        — but only if these conversions are enquiries rather than taps on directions, which is exactly what is not
+, but only if these conversions are enquiries rather than taps on directions, which is exactly what is not
         yet established.
       </p>
     ),
@@ -1495,7 +1495,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
   {
     id: 'google-def',
     label: 'What a Google conversion actually counts',
-    unit: 'contact actions — directions and calls',
+    unit: 'contact actions, directions and calls',
     caption: 'directions and calls, separated from the noise',
     figure: { factId: 'google.contact_actions' },
     bar: 0.65,
@@ -1508,7 +1508,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
     id: 'araby',
     label: 'The performance partner',
     unit: 'modelled cost of 23 bookings',
-    caption: '23 bookings delivered — cost modelled, not invoiced',
+    caption: '23 bookings delivered, cost modelled, not invoiced',
     figure: { factId: 'araby.cost' },
     bar: 0.15,
     state: 'LIVE',
@@ -1521,12 +1521,12 @@ const CHANNEL_ROWS: LedgerRow[] = [
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
           No invoice from them exists in any system we hold, so the figure above is our model at a typical
-          pay-per-booking rate for this category — not their bill. It is shown rather than left blank because a
+          pay-per-booking rate for this category, not their bill. It is shown rather than left blank because a
           blank invites the assumption that the number is large. At roughly AED 6,900 against a median orthodontic
           contract of AED 7,325, a single converted case covers the entire relationship.
         </p>
         <p className="mt-3 max-w-[62ch] text-[13px] leading-relaxed text-black/55">
-          Reconciling this against a real invoice, line by line, is the control we still want — and it is the second
+          Reconciling this against a real invoice, line by line, is the control we still want, and it is the second
           standing ask of the partner.
         </p>
       </>
@@ -1543,7 +1543,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
     owner: 'Zavis',
     detail: (
       <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
-        The waterfall in the next act asks you to switch this back on. It is not an untried idea — it ran for ten
+        The waterfall in the next act asks you to switch this back on. It is not an untried idea, it ran for ten
         weeks, bought reach cheaply, and was stopped.
       </p>
     ),
@@ -1560,7 +1560,7 @@ const CHANNEL_ROWS: LedgerRow[] = [
     detail: (
       <p className="max-w-[62ch] text-[13.5px] leading-relaxed text-black/70">
         Meta spend stops in the record on 27 April and Google spend continues. Whether that was a media decision or
-        an ingestion failure is not established — and saying which would be a guess dressed as a strategy.
+        an ingestion failure is not established, and saying which would be a guess dressed as a strategy.
       </p>
     ),
   },

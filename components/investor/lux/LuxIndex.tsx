@@ -64,7 +64,7 @@ export function LuxIndex() {
 
   return (
     <>
-      {/* Desktop — a column of marks down the edge */}
+      {/* Desktop, a column of marks down the edge */}
       <nav
         aria-label="Contents"
         className={`no-print fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 transition-opacity duration-500 lg:block ${
@@ -109,7 +109,7 @@ export function LuxIndex() {
         </button>
       </nav>
 
-      {/* Phone — one thumb-reachable control at the bottom edge */}
+      {/* Phone, one thumb-reachable control at the bottom edge */}
       <div
         className={`no-print fixed inset-x-0 bottom-0 z-40 transition-transform duration-300 lg:hidden ${
           shown ? 'translate-y-0' : 'translate-y-full'

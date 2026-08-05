@@ -67,7 +67,7 @@ export function Reveal({
         for (const e of entries) {
           if (e.isIntersecting) {
             setShown(true);
-            obs.disconnect(); // fire once — never re-animate on scroll back
+            obs.disconnect(); // fire once, never re-animate on scroll back
           }
         }
       },

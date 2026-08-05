@@ -222,7 +222,7 @@ export function LuxLedger({
                     {/* One quiet line, not three competing ones.
                         An earlier version printed a coloured status word, the
                         owner and the caption side by side on every row. Thirteen
-                        rows of that is a wall — the eye has nowhere to rest and
+                        rows of that is a wall, the eye has nowhere to rest and
                         the page reads as a database export. Status is now a
                         single dot, ownership moves inside the row where it is
                         actually being asked about, and the caption gets the line
@@ -254,7 +254,7 @@ export function LuxLedger({
               >
                 <Reveal>
                   {/* Status and owner in words, here, where a reader has asked
-                      for detail — rather than shouted on a row they are only
+                      for detail, rather than shouted on a row they are only
                       scanning. */}
                   {row.state || row.owner ? (
                     <p className="eyebrow-lux mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -362,7 +362,7 @@ function BuildTime({ factId, dark }: { factId: string; dark: boolean }) {
       </span>
       <span className={`text-[12.5px] ${dark ? 'text-white/60' : 'text-black/55'}`}>{f.label}</span>
       <span className={`text-[10.5px] italic ${dark ? 'text-white/40' : 'text-black/40'}`}>
-        estimated — no time log exists
+        estimated, no time log exists
       </span>
     </div>
   );

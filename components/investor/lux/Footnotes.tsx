@@ -39,7 +39,7 @@ const NOTES: { q: string; a: string }[] = [
   },
   {
     q: 'Why people and systems are not added to the totals',
-    a: 'No honest plan says a designer produces a given number of leads. Roles and systems are shown as the volume they OWN — the patients inside the build-up that stop arriving if the work is not done — and are never summed on top of it, so no patient is counted twice.',
+    a: 'No honest plan says a designer produces a given number of leads. Roles and systems are shown as the volume they OWN, the patients inside the build-up that stop arriving if the work is not done, and are never summed on top of it, so no patient is counted twice.',
   },
   {
     q: 'How a person who asks becomes a patient',
@@ -75,7 +75,7 @@ export function Footnotes() {
           </span>
         </button>
 
-        {/* Always visible in print — a board pack must carry its own caveats. */}
+        {/* Always visible in print, a board pack must carry its own caveats. */}
         <div className={`${open ? 'block' : 'hidden'} print:!block`}>
           <dl className="mt-7 grid gap-x-12 gap-y-7 sm:grid-cols-2">
             {NOTES.map((n) => (

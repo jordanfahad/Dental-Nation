@@ -53,7 +53,7 @@ export function LuxPlate({
             src={plateSrc(p, token)}
             width={p.w}
             height={p.h}
-            alt={`Screenshot of ${p.routeLabel} — opens the live page`}
+            alt={`Screenshot of ${p.routeLabel}, opens the live page`}
             loading="lazy"
             decoding="async"
             className="block h-auto w-full transition-transform duration-500 group-hover/plate:scale-[1.02]"
@@ -63,7 +63,7 @@ export function LuxPlate({
               dark ? 'bg-white/8 text-[#D9B778]' : 'bg-black/4 text-[#B8873B]'
             }`}
           >
-            Open it live — no login
+            Open it live, no login
             <span aria-hidden>↗</span>
           </span>
         </a>
@@ -93,7 +93,7 @@ export function LuxPlate({
             v={
               measured
                 ? measured.kind === 'NOT_AVAILABLE'
-                  ? `not available — ${measured.label}`
+                  ? `not available, ${measured.label}`
                   : `${formatFact(measured, measuredValue)} ${measured.label}`
                 : 'usage not measured'
             }

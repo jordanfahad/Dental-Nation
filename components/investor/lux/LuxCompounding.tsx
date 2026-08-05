@@ -40,7 +40,7 @@ const PHASES: Phase[] = [
     months: 'Months 0–3',
     organicShare: 0.04,
     pages: 14000,
-    note: 'Pages generated and published. Almost nothing arrives yet — search has to crawl and index before it can rank, and that takes about a quarter. Cost per enquiry is unchanged, because every enquiry is still paid for.',
+    note: 'Pages generated and published. Almost nothing arrives yet, search has to crawl and index before it can rank, and that takes about a quarter. Cost per enquiry is unchanged, because every enquiry is still paid for.',
   },
   {
     key: 'index',
@@ -48,7 +48,7 @@ const PHASES: Phase[] = [
     months: 'Months 3–8',
     organicShare: 0.3,
     pages: 90000,
-    note: 'The first pages start ranking and sending enquiries. Organic reaches roughly a third of enquiries, and the blended cost per enquiry falls for the first time — not because paid got cheaper, but because a third of demand stopped being bought.',
+    note: 'The first pages start ranking and sending enquiries. Organic reaches roughly a third of enquiries, and the blended cost per enquiry falls for the first time, not because paid got cheaper, but because a third of demand stopped being bought.',
   },
   {
     key: 'scale',
@@ -88,7 +88,7 @@ export function LuxCompounding() {
         Every other channel rents demand. Pages are bought once and keep working.
       </h3>
       <p className="mt-5 max-w-[60ch] text-[14px] leading-relaxed text-white/65">
-        Programmatic SEO and AI search do not add another channel — they change the cost of every patient. As pages
+        Programmatic SEO and AI search do not add another channel, they change the cost of every patient. As pages
         get indexed, a growing share of enquiries simply stops being paid for, and the blended cost per enquiry
         falls with it.
       </p>
@@ -181,7 +181,7 @@ export function LuxCompounding() {
           <p className="eyebrow-lux text-[#D9B778]">Blended cost per enquiry</p>
           <p className="tnum mt-3 text-[32px] font-semibold leading-none text-[#D9B778]">AED {blended}</p>
           <p className="mt-2 text-[12px] text-white/55">
-            {saving > 0 ? `${saving}% below today’s paid-only cost` : 'unchanged — nothing indexed yet'}
+            {saving > 0 ? `${saving}% below today’s paid-only cost` : 'unchanged, nothing indexed yet'}
           </p>
         </div>
       </div>
@@ -190,7 +190,7 @@ export function LuxCompounding() {
 
       <p className="mt-8 max-w-[64ch] border-l-2 border-[#B8873B]/50 pl-5 text-[14px] leading-relaxed text-white/75">
         This is why the approval bottleneck matters more than it looks. Every month the queue stays blocked is not a
-        month of delay — it is a month removed from the front of a curve that takes a quarter to start and a year to
+        month of delay, it is a month removed from the front of a curve that takes a quarter to start and a year to
         pay out.
       </p>
 

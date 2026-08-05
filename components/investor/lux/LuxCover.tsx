@@ -49,7 +49,7 @@ export function LuxCoverArt() {
           strokeLinejoin="round"
         />
 
-        {/* Nine arcs — one per stage of the journey this document describes. */}
+        {/* Nine arcs, one per stage of the journey this document describes. */}
         {Array.from({ length: 9 }, (_, i) => {
           const r = 168 + i * 26;
           return (

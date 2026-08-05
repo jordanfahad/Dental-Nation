@@ -72,7 +72,7 @@ export function LuxWaterfall({ active, onToggle }: { active: Set<string>; onTogg
 
   return (
     <>
-      {/* Metric switch — three words, not a control panel */}
+      {/* Metric switch, three words, not a control panel */}
       <Reveal className="mt-8 flex flex-wrap items-center gap-2">
         {(
           [
@@ -161,7 +161,7 @@ export function LuxWaterfall({ active, onToggle }: { active: Set<string>; onTogg
         <p className="no-print mt-1.5 text-[10.5px] text-black/40 sm:hidden">Swipe for the full build-up →</p>
       </Reveal>
 
-      {/* Verdict — one enormous number */}
+      {/* Verdict, one enormous number */}
       <Reveal className="mt-8 flex flex-wrap items-baseline gap-x-5 gap-y-1 border-t border-black/12 pt-5">
         <p className="display display-lg text-[#0F1D2B]">
           <CountUp value={pct} format={(v) => `${Math.round(v)}%`} />
@@ -191,7 +191,7 @@ export function LuxWaterfall({ active, onToggle }: { active: Set<string>; onTogg
                 type="button"
                 onClick={() => onToggle(c.id)}
                 aria-pressed={on}
-                title={`${c.what} — ${toPatients(c.monthlyLeads).toLocaleString('en-US')} patients a month`}
+                title={`${c.what}, ${toPatients(c.monthlyLeads).toLocaleString('en-US')} patients a month`}
                 className={`pill flex min-h-[38px] items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] ${
                   on
                     ? 'border-transparent bg-[#0F1D2B] text-white'
