@@ -79,7 +79,7 @@ export function LuxIndex() {
                 <button
                   type="button"
                   onClick={() => go(s.id)}
-                  className="focusable group flex items-center justify-end gap-3"
+                  className="focusable group flex min-h-[36px] w-full items-center justify-end gap-3 py-1.5"
                 >
                   <span
                     className={`whitespace-nowrap text-[11px] transition-all duration-300 ${
