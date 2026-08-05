@@ -1148,7 +1148,7 @@ function DidItWork({ live }: { live: LiveFacts }) {
     { n: '02', t: 'They came to the site', v: sessions.toLocaleString('en-US'), d: `visits, ${newUsers.toLocaleString('en-US')} by people who had never been before` },
     { n: '03', t: 'They opened the booking widget', v: widget.toLocaleString('en-US'), d: 'widget opens, and 89% of those who started choosing a visit went on to pick a treatment' },
     { n: '04', t: 'They enquired through the website', v: leads.toLocaleString('en-US'), d: 'website forms and the booking widget only. Phone and WhatsApp enquiries are not in this number' },
-    { n: '05', t: 'They booked an appointment', v: '333', d: 'every channel, from the CRM. Larger than the line above because most people ask by phone or WhatsApp, not through a form' },
+    { n: '05', t: 'They booked an appointment', v: '279', d: 'every channel, from the CRM, test bookings excluded. Larger than the line above because most people ask by phone or WhatsApp, not through a form' },
   ];
 
   return (
@@ -1219,17 +1219,17 @@ function DidItWork({ live }: { live: LiveFacts }) {
             <p className="mt-1 text-[11.5px] text-white/40">Google Analytics, dentalnation.com</p>
           </div>
           <div>
-            <p className="tnum text-[30px] font-semibold leading-none text-white">333</p>
+            <p className="tnum text-[30px] font-semibold leading-none text-white">279</p>
             <p className="mt-2 text-[12.5px] text-white/60">appointments booked, 9 July to 5 August</p>
             <p className="mt-1 text-[11.5px] text-white/40">
-              Zavis CRM, a snapshot export to 5 August. 985 booked since January, of which 151 came through the
-              website widget and 15 through the voice agent.
+              Zavis CRM, read live with test bookings excluded. 732 real bookings since January, of which 77 came
+              through the website widget and 14 through the AI chat concierge.
             </p>
           </div>
         </div>
         <p className="mt-5 max-w-[62ch] text-[12.5px] leading-relaxed text-white/50">
           Two different measurements of the same month, which is the closest thing to a cross-check we have: 245
-          enquiry events on the website, 333 appointments booked in the CRM. They are not the same event and are
+          enquiry events on the website, 279 real appointments booked in the CRM. They are not the same event and are
           never added together, but they move in the same direction and that is worth more than either alone.
         </p>
       </Reveal>
