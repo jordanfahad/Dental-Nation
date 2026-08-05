@@ -143,7 +143,7 @@ export function LuxViewer({
           groups={[
             { after: 0, title: 'Built, and running today' },
             { after: 10, title: 'Still being built' },
-            { after: 13, title: 'What it took' },
+            { after: 14, title: 'What it took' },
           ]}
         />
 
@@ -822,6 +822,15 @@ const ESTATE_ROWS: LedgerRow[] = [
         reporting stays manual.
       </p>
     ),
+  },
+  {
+    id: 'projects',
+    label: 'The project register',
+    caption: 'eleven projects in flight, each with a named owner',
+    figure: { factId: 'projects.inflight' },
+    bar: 0.55,
+    state: 'BUILDING',
+    detail: <ProjectOwnership />,
   },
   {
     id: 'effort',
