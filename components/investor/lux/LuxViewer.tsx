@@ -14,6 +14,7 @@ import { LuxFilmstrip } from './LuxPlate';
 import { LuxDeliverables } from './LuxDeliverables';
 import { LuxIndex, LuxDiagram } from './LuxIndex';
 import { LuxCoverArt } from './LuxCover';
+import { LuxCompounding } from './LuxCompounding';
 import { Footnotes } from './Footnotes';
 
 /**
@@ -313,6 +314,8 @@ export function LuxViewer({
 
           <ExecutionImpact />
 
+          <LuxCompounding />
+
           {/* Inverted: every other exhibit asks the board to add something.
               This one lets them take something away and see the bill. */}
           <div className="mt-16 rounded-[3px] bg-[#F7F5EF] px-5 py-9 text-[#0F1D2B] sm:px-8 sm:py-11">
@@ -431,7 +434,17 @@ export function LuxViewer({
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="text-[14px] font-semibold leading-snug text-white">{i.name}</p>
                   <span className="eyebrow-lux shrink-0 text-[9px] text-[#D9B778]">
-                    {i.state === 'LIVE' ? 'In place' : i.state === 'PIPELINE' ? 'To hire' : 'Future'}
+                    {i.kind === 'role'
+                      ? i.state === 'LIVE'
+                        ? 'In place'
+                        : i.state === 'PIPELINE'
+                          ? 'To hire'
+                          : 'Later hire'
+                      : i.state === 'LIVE'
+                        ? 'Running'
+                        : i.state === 'PIPELINE'
+                          ? 'Being switched on'
+                          : 'Planned'}
                   </span>
                 </div>
                 <p className="mt-2 text-[12.5px] leading-relaxed text-white/55">{i.what}</p>
