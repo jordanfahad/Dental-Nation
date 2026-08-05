@@ -1120,7 +1120,8 @@ function DidItWork({ live }: { live: LiveFacts }) {
     { n: '01', t: 'They saw the ads', v: '1,490', d: 'contact actions on Google, 1,212 taps for directions, 278 calls placed from an ad' },
     { n: '02', t: 'They came to the site', v: sessions.toLocaleString('en-US'), d: `visits, ${newUsers.toLocaleString('en-US')} by people who had never been before` },
     { n: '03', t: 'They opened the booking widget', v: widget.toLocaleString('en-US'), d: 'widget opens, and 89% of those who started choosing a visit went on to pick a treatment' },
-    { n: '04', t: 'They asked for treatment', v: leads.toLocaleString('en-US'), d: 'website enquiry events in 28 days. The CRM counts separately, see below' },
+    { n: '04', t: 'They enquired through the website', v: leads.toLocaleString('en-US'), d: 'website forms and the booking widget only. Phone and WhatsApp enquiries are not in this number' },
+    { n: '05', t: 'They booked an appointment', v: '333', d: 'every channel, from the CRM. Larger than the line above because most people ask by phone or WhatsApp, not through a form' },
   ];
 
   return (
@@ -1155,7 +1156,7 @@ function DidItWork({ live }: { live: LiveFacts }) {
             <p className="eyebrow-lux text-[#D9B778]">Blended cost per enquiry</p>
             <p className="display display-md mt-3 text-[#D9B778]">AED 28</p>
             <p className="mt-2 max-w-[32ch] text-[12px] leading-relaxed text-white/55">
-              all media we can account for, divided by every website enquiry from every source. Understated,
+              all media we can account for, divided by website enquiries only. Understated on both sides,
               because the partner fee is not in it. Google alone against its own credited conversions runs nearer{' '}
               <span className="font-semibold text-white">AED 362</span>, so read AED 28 as the floor of that range.
             </p>
@@ -1209,10 +1210,10 @@ function DidItWork({ live }: { live: LiveFacts }) {
 
       <Reveal className="mt-12 max-w-[64ch] border-l-2 border-[#B8873B]/50 pl-5">
         <p className="text-[14.5px] leading-relaxed text-white/80">
-          Read the enquiry figure carefully. It counts enquiry EVENTS, not people, someone who enquires twice
-          appears twice, and so does a form re-submitted after an error. The distinct-person count is being
-          captured from today; until a full period has passed, treat this as the ceiling on unique enquirers. The
-          cost per enquiry below is not yet provable either, for a separate reason given there.
+          Read the enquiry figure carefully, because it is narrower than its name suggests. It counts website
+          forms and the booking widget only, so phone and WhatsApp enquiries are missing entirely, and it counts
+          EVENTS rather than people, so a repeat enquiry appears twice. That is why the appointments line beneath
+          it is larger: appointments arrive through every channel, website enquiries through one.
         </p>
         <p className="mt-4 text-[13.5px] leading-relaxed text-white/60">
           And where it stops entirely: we can follow a person from an advert to an enquiry, but not yet from that
