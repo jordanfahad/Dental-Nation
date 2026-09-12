@@ -1,270 +1,415 @@
 /**
- * "Robot patient" check for the Dental Nation booking widget.
+ * Full booking-funnel probe, in independent desktop and iPhone 14 contexts.
  *
- * Opens the live widget the way a patient does and answers one question: are
- * there bookable time slots? During the outages we're chasing, the site still
- * returns 200 and the widget still renders — only the SELECT TIME dropdown comes
- * back empty ("No slots available"). An HTTP ping reports 100% uptime straight
- * through that, which is why this drives a real browser.
+ * Runbook: install Playwright ad-hoc (npm install --no-save --package-lock=false
+ * playwright@1.56.1; npx playwright install chromium), then run:
+ *   node scripts/widget-check.mjs
+ * SITE_URL defaults to https://www.dentalnation.com/en/. Set DASHBOARD_URL and
+ * WIDGET_HEALTH_SECRET to post; omit DASHBOARD_URL to log the exact two payloads.
+ * No other service credential is used. Run local regression coverage with:
+ *   node --test scripts/widget-check.test.mjs
  *
- * IT NEVER BOOKS. It opens dropdowns and reads text; it never clicks
- * "Continue Booking", so it cannot create an appointment or pollute the feeds.
+ * Stages describe verified progress:
+ *   load           site navigation (also the initial stage if navigation fails)
+ *   widget_visible visible, reachable Select Condition field
+ *   condition      Aesthetic & Cosmetic Concerns selection registered
+ *   treatment      I don't know / Other selection registered
+ *   visit_type     Normal selection registered
+ *   date           next weekday in Asia/Dubai selected and read back
+ *   time           first offered time selected and read back with its list closed
+ *   doctors        doctor cards and their Select buttons visible after Continue
+ *   personal_info  heading, empty name/phone inputs and Send OTP button visible
+ * On failure, stage_reached stays at the last verified stage; stage_attempted
+ * identifies the failing step. One future date and its first time/doctor are
+ * sampled per viewport. This does not measure all availability or conversion.
  *
- * It walks the REAL patient journey, because the widget reveals itself
- * progressively: on a fresh visit only "Select Condition" and "Select Treatment"
- * exist — Visit Type, Select a Date and Select Time are not rendered until those
- * two are answered. Earlier versions waited on page load for a field that could
- * not yet exist, and reported the resulting timeout as a clinic outage.
+ * HARD STOP: never fill personal information, submit a form, click Send OTP or
+ * proceed past personal_info. Network and DOM guards enforce this boundary.
+ * Analytics are blocked to keep synthetic visits out of the conversion funnel.
+ * The only allowed POST from the page is the vendor's read-only slot lookup.
+ * A guard intervention makes the result inconclusive, not a clinic outage.
+ * Known live-verification blocker: the site's POST /api/widget-token bootstrap
+ * is blocked too. Its server-side effects and credential scope are unverified;
+ * the probe reports this explicitly instead of claiming the widget is down.
  *
- * The dropdowns are custom divs with no id/name/data-* — only Tailwind classes,
- * which change whenever anyone restyles it. So we anchor on <label> TEXT and
- * assert on RENDERED TEXT (a slot always looks like "10:30 AM"), never on class
- * names or DOM shape.
- *
- * Exit code is always 0: a failed check is a recorded data point, not a broken
- * workflow. Only an unreachable dashboard makes this exit non-zero.
+ * RESULT is the exact ingestion payload; stage stores <viewport>:<stage_reached>
+ * in the existing column, and durationMs preserves the existing API contract.
+ * Failed viewports save widget-failure-<viewport>.png in the working directory.
+ * Widget failures are data points (exit 0); a dashboard reporting failure exits
+ * 1 after attempting BOTH rows. No OTP, payment or booking completion is tested.
  */
-import { chromium } from 'playwright';
-import { findWidget, dismissOverlays, pickOption, optionsBelow, valueOf } from './widget-lib.mjs';
+import { chromium, devices } from 'playwright';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const SITE = process.env.SITE_URL || 'https://www.dentalnation.com/en/';
-const ENDPOINT = process.env.DASHBOARD_URL; // e.g. https://dental-nation-one.vercel.app
-const SECRET = process.env.WIDGET_HEALTH_SECRET || process.env.CRON_SECRET;
+const STOP_FILE = fileURLToPath(new URL('../.agent-bus/state/STOP', import.meta.url));
+const SLOT = /^\d{1,2}:\d{2}(?:\s*[ap]m)?$/i;
+const NO_SLOTS = /no\s*(?:slots?|times?|timings?)\s*available/i;
+const TRACKING_HOST = /(^|\.)(google-analytics\.com|googletagmanager\.com|doubleclick\.net|facebook\.com|facebook\.net|clarity\.ms|tiktok\.com|hotjar\.com)$/i;
+const SENSITIVE_PATH = /(?:^|\/)(?:auth|otp|appointments?|bookings?|clients?|leads?|lead-label|log-cancellation|payments?|checkout)(?:\/|$)|(?:send|request|verify)[_-]?otp/i;
+const normal = (text) => text.replace(/\s+/g, ' ').trim();
+const exact = (text) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+const textOf = async (locator) => normal(await locator.innerText());
 
-/**
- * A rendered time slot, e.g. "9:00 AM" / "14:30".
- *
- * Guarded with digit lookaround rather than \b on purpose. textContent
- * concatenates adjacent nodes without separators, so the first slot arrives glued
- * to its label ("Select Time9:00 AM") — and \b fails between "e" and "9", which
- * silently dropped the first slot. On a day offering a single slot that would
- * have counted 0 and raised a false outage.
- */
-const SLOT_RE = /(?<!\d)\d{1,2}:\d{2}(?!\d)\s*(?:am|pm)?/gi;
-const NO_SLOTS_RE = /no\s*slots?\s*available|no\s*(?:time|timing)s?\s*available/i;
+export function checkHalt() {
+  if (existsSync(STOP_FILE)) throw new Error('Halt flag is present; stopping.');
+}
 
-async function report(result) {
+class ProbeFailure extends Error {
+  constructor(message, conclusive = false) {
+    super(message);
+    this.conclusive = conclusive;
+  }
+}
+
+async function until(page, predicate, timeout, message, conclusive = false) {
+  const end = Date.now() + timeout;
+  do {
+    checkHalt();
+    if (await predicate()) return;
+    await page.waitForTimeout(150);
+  } while (Date.now() < end);
+  throw new ProbeFailure(message, conclusive);
+}
+
+/** Browser-side traffic is deny-by-default for mutations, including beacons. */
+export async function installReadOnlyGuard(context, siteUrl) {
+  const safety = { blocked_otp_requests: 0, blocked_sensitive_requests: 0,
+    blocked_write_requests: 0, blocked_bootstrap_requests: 0,
+    blocked_tracking_requests: 0, blocked_submissions: 0,
+    blocked_sensitive_clicks: 0 };
+  const siteOrigin = new URL(siteUrl).origin;
+  await context.route('**/*', async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (TRACKING_HOST.test(url.hostname) || /\/(?:g\/)?collect$/.test(url.pathname)) {
+      safety.blocked_tracking_requests++;
+      return route.abort('blockedbyclient');
+    }
+    if (SENSITIVE_PATH.test(url.pathname)) {
+      if (/otp/i.test(url.pathname)) safety.blocked_otp_requests++;
+      safety.blocked_sensitive_requests++;
+      return route.abort('blockedbyclient');
+    }
+    // The public widget uses POST for this availability READ. No general POST
+    // exemption, redirects, OTP/session credentials, or arbitrary API allowlist.
+    const availabilityRead = req.method() === 'POST'
+      && ['https://appointment.zavis.ai', siteOrigin].includes(url.origin)
+      && url.pathname === '/api/professionals/available-slots';
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method()) && !availabilityRead) {
+      safety.blocked_write_requests++;
+      if (url.origin === siteOrigin && url.pathname === '/api/widget-token') {
+        safety.blocked_bootstrap_requests++;
+      }
+      return route.abort('blockedbyclient');
+    }
+    // fetch with zero redirects ensures a read endpoint cannot redirect a POST
+    // to an unguarded mutation endpoint (Playwright routes only the first URL).
+    if (availabilityRead) {
+      try {
+        const response = await route.fetch({ maxRedirects: 0, timeout: 20000 });
+        if (response.status() >= 300 && response.status() < 400) {
+          safety.blocked_write_requests++;
+          return route.abort('blockedbyclient');
+        }
+        return route.fulfill({ response });
+      } catch {
+        return route.abort('failed');
+      }
+    }
+    return route.continue();
+  });
+  await context.routeWebSocket('**/*', (socket) => socket.close());
+  await context.exposeBinding('__widgetProbeBlocked', (_source, kind) => { safety[kind]++; });
+  await context.addInitScript(() => {
+    const blocked = (kind) => { void window.__widgetProbeBlocked(kind); };
+    document.addEventListener('submit', (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      blocked('blocked_submissions');
+    }, true);
+    for (const name of ['submit', 'requestSubmit']) {
+      HTMLFormElement.prototype[name] = function () { blocked('blocked_submissions'); };
+    }
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element
+        ? event.target.closest('button, [role="button"], input[type="submit"], a') : null;
+      if (target && /send\s*otp|verify|confirm\s*booking|pay\s*(?:now|at)|proceed\s*to\s*payment/i.test(target.textContent || target.value || '')) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        blocked('blocked_sensitive_clicks');
+      }
+    }, true);
+  });
+  return safety;
+}
+
+function field(frame, name) {
+  const label = frame.locator('label:visible').filter({ hasText: exact(name) }).first();
+  const control = label.locator('xpath=..');
+  return { label, control, value: label.locator('xpath=following-sibling::div[1]'),
+    menu: control.locator('xpath=following-sibling::*') };
+}
+
+async function choose(page, frame, name, option, timeout) {
+  const f = field(frame, name);
+  await f.label.waitFor({ state: 'visible', timeout });
+  await f.control.scrollIntoViewIfNeeded();
+  const choices = f.menu.getByText(option, { exact: true }).filter({ visible: true });
+  // Treatment selection can auto-open Visit Type. Do not toggle that list shut.
+  if (!(await choices.first().isVisible())) await f.control.click({ timeout });
+  await until(page, () => choices.first().isVisible(), timeout,
+    `${name}: expected option was not visible; selector or widget needs inspection.`);
+  const chosen = await textOf(choices.first());
+  const count = await choices.count();
+  await choices.first().click({ timeout });
+  await until(page, async () => (await textOf(f.value)) === chosen
+    && !(await choices.first().isVisible()), timeout,
+  `${name}: option "${chosen}" was clicked but its selection did not register.`, true);
+  return { chosen, count };
+}
+
+export function nextWeekday(now = new Date()) {
+  const date = new Date(`${now.toLocaleDateString('en-CA', { timeZone: 'Asia/Dubai' })}T12:00:00Z`);
+  do { date.setUTCDate(date.getUTCDate() + 1); }
+  while ([0, 6].includes(date.getUTCDay()));
+  return date;
+}
+
+async function chooseDate(page, frame, date, timeout) {
+  const f = field(frame, 'Select a Date');
+  await f.control.click({ timeout });
+  const month = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const caption = f.menu.getByText(month, { exact: true });
+  // Tomorrow/next weekday can cross a month/year boundary; never guess a
+  // duplicate day number from a different month's trailing calendar cells.
+  if (!(await caption.isVisible())) {
+    await f.menu.getByRole('button', { name: '›', exact: true }).click({ timeout });
+  }
+  await caption.waitFor({ state: 'visible', timeout });
+  const day = f.menu.getByRole('button', { name: String(date.getUTCDate()), exact: true })
+    .filter({ visible: true }).and(f.menu.locator('button:not([disabled])'));
+  if (await day.count() !== 1) throw new ProbeFailure('Calendar day is absent or ambiguous.');
+  await day.click({ timeout });
+  const expected = date.toLocaleDateString('en-US', {
+    weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+  });
+  await until(page, async () => await textOf(f.value) === expected, timeout,
+    `Date selection did not register as ${expected}.`, true);
+  return expected;
+}
+
+function messageOf(error) {
+  // Browser errors can include request URLs. Do not emit query strings, auth
+  // headers, response bodies, or page console messages into the health table.
+  return String(error.message || error).split('\n')[0]
+    .replace(/https?:\/\/[^\s)]+/g, (raw) => {
+      try { const url = new URL(raw); return `${url.origin}${url.pathname}`; }
+      catch { return '[URL omitted]'; }
+    }).slice(0, 330);
+}
+
+export async function probeViewport(browser, viewport, {
+  siteUrl, artifactDir = process.cwd(), timeout = 20000, now = new Date(),
+} = {}) {
+  checkHalt();
+  const started = Date.now();
+  const result = { viewport, stage_reached: 'load', stage_attempted: 'load', ok: false,
+    conclusive: false, detail: 'Probe did not complete.', slotsFound: null,
+    siteOk: null, siteStatus: null, siteMs: null, stages: [], screenshot: null };
+  let context, page, safety;
+  const reached = (stage) => {
+    result.stage_reached = stage;
+    result.stages.push({ stage, elapsed_ms: Date.now() - started });
+    console.log('STAGE', JSON.stringify({ viewport, stage_reached: stage, elapsed_ms: Date.now() - started }));
+  };
+  try {
+    context = await browser.newContext({
+      ...(viewport === 'mobile' ? devices['iPhone 14'] : { viewport: { width: 1440, height: 1000 } }),
+      timezoneId: 'Asia/Dubai', locale: 'en-US', serviceWorkers: 'block',
+    });
+    safety = await installReadOnlyGuard(context, siteUrl);
+    page = await context.newPage();
+    page.setDefaultTimeout(timeout);
+    const navStarted = Date.now();
+    try {
+      const response = await page.goto(siteUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      result.siteStatus = response?.status() ?? null;
+      result.siteOk = Boolean(response && response.status() < 400);
+    } catch (error) {
+      result.siteOk = false;
+      throw error;
+    } finally { result.siteMs = Date.now() - navStarted; }
+    if (!result.siteOk) throw new ProbeFailure(`Site returned HTTP ${result.siteStatus}.`);
+    reached('load');
+
+    result.stage_attempted = 'widget_visible';
+    let frame;
+    await until(page, async () => {
+      if (safety.blocked_bootstrap_requests) {
+        throw new ProbeFailure('POST /api/widget-token was blocked: the page needs an unverified credential bootstrap before rendering the widget.');
+      }
+      for (const candidate of page.frames()) {
+        if (await field(candidate, 'Select Condition').label.isVisible()) {
+          frame = candidate;
+          await field(frame, 'Select Condition').control.scrollIntoViewIfNeeded();
+          return true;
+        }
+      }
+      await page.mouse.wheel(0, 600);
+      return false;
+    }, timeout, 'Select Condition was not visible in any frame; widget/selector needs inspection.');
+    reached('widget_visible');
+
+    const selections = result.selections = {};
+    for (const [stage, name, option] of [
+      ['condition', 'Select Condition', /^Aesthetic\s*&\s*Cosmetic Concerns$/i],
+      ['treatment', 'Select Treatment', /^I don['’]?t know\s*\/\s*Other$/i],
+      ['visit_type', 'Visit Type', /^Normal$/i],
+    ]) {
+      checkHalt();
+      result.stage_attempted = stage;
+      selections[stage] = (await choose(page, frame, name, option, timeout)).chosen;
+      reached(stage);
+    }
+    result.stage_attempted = 'date';
+    selections.date = await chooseDate(page, frame, nextWeekday(now), timeout);
+    reached('date');
+
+    result.stage_attempted = 'time';
+    const timeField = field(frame, 'Select Time');
+    await until(page, async () => !/loading/i.test(await textOf(timeField.value)), timeout,
+      'Time availability did not finish loading.');
+    if (NO_SLOTS.test(await textOf(timeField.value))) {
+      result.slotsFound = 0;
+      throw new ProbeFailure(`Widget reported no slots available for ${selections.date}.`, true);
+    }
+    const time = await choose(page, frame, 'Select Time', SLOT, timeout);
+    result.slotsFound = time.count;
+    selections.time = time.chosen;
+    reached('time');
+
+    result.stage_attempted = 'doctors';
+    const next = frame.getByRole('button', { name: /^Continue(?: Booking)?$/i }).filter({ visible: true });
+    if (await next.count() !== 1) throw new ProbeFailure('Continue control is missing or ambiguous.');
+    await next.click({ timeout });
+    const heading = frame.getByRole('heading', { name: /^(?:Select Doctor|Available Doctors)$/i });
+    const doctors = heading.locator('xpath=ancestor::*[.//h4 and .//button[normalize-space()="Select"]][1]');
+    const select = doctors.getByRole('button', { name: 'Select', exact: true }).filter({ visible: true });
+    await until(page, async () => {
+      const empty = frame.getByText(/No doctors available on the selected date/i).first();
+      const validation = frame.getByText(/Please select all fields|No doctors with configured treatment fees/i).first();
+      if (await empty.isVisible() || await validation.isVisible()) {
+        throw new ProbeFailure('Continue displayed a validation/no-doctors error after all selections registered.', true);
+      }
+      return await heading.isVisible() && await select.first().isVisible();
+    }, timeout, 'Continue did not reveal selectable doctor cards.');
+    result.doctorsFound = await select.count();
+    await select.first().scrollIntoViewIfNeeded();
+    reached('doctors');
+
+    result.stage_attempted = 'personal_info';
+    await select.first().click({ timeout });
+    const personal = frame.getByRole('heading', { name: 'Personal Information', exact: true });
+    await personal.waitFor({ state: 'visible', timeout });
+    const name = frame.locator('label:visible').filter({ hasText: /^Full Name\s*\*?$/i })
+      .locator('xpath=..').locator('input[type="text"]');
+    const phone = frame.locator('label:visible').filter({ hasText: /^Phone Number\s*\*?$/i })
+      .locator('xpath=..').locator('input[type="tel"]');
+    const otp = frame.getByRole('button', { name: 'Send OTP', exact: true });
+    for (const control of [name, phone, otp]) {
+      await control.waitFor({ state: 'visible', timeout });
+      await control.scrollIntoViewIfNeeded();
+    }
+    if (await name.inputValue() || await phone.inputValue()) {
+      throw new ProbeFailure('Personal information was unexpectedly prefilled; stopped without interaction.');
+    }
+    result.horizontal_overflow_px = await frame.evaluate(() =>
+      Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));
+    result.selections = selections;
+    reached('personal_info');
+    result.ok = true;
+    result.conclusive = true;
+    result.detail = `Reached personal_info; ${selections.date}, ${selections.time}; ${result.doctorsFound} doctors. Name/phone empty; Send OTP visible. Stopped before OTP.`;
+  } catch (error) {
+    result.conclusive = error instanceof ProbeFailure && error.conclusive;
+    result.detail = `Failed at ${result.stage_attempted}; reached ${result.stage_reached}: ${messageOf(error)}`;
+  } finally {
+    if (safety) {
+      result.safety = safety;
+      if (Object.entries(safety).some(([key, count]) => key !== 'blocked_tracking_requests' && count > 0)) {
+        result.ok = false;
+        result.conclusive = false;
+        result.detail = `Safety guard intervened; reached ${result.stage_reached}. ${result.detail}`;
+      }
+    }
+    if (!result.ok && page && !existsSync(STOP_FILE)) {
+      try {
+        checkHalt();
+        const path = resolve(artifactDir, `widget-failure-${viewport}.png`);
+        await page.screenshot({ path, fullPage: result.stage_reached === 'load', timeout: 10000 });
+        result.screenshot = path;
+      } catch (error) { result.screenshot_error = messageOf(error); }
+    }
+    await context?.close().catch(() => {});
+    result.duration_ms = Date.now() - started;
+    result.durationMs = result.duration_ms;
+    result.stage = `${viewport}:${result.stage_reached}`;
+    result.detail = result.detail.slice(0, 500);
+  }
+  return result;
+}
+
+export async function report(result, { dashboardUrl, secret } = {}) {
   console.log('RESULT', JSON.stringify(result));
-  if (!ENDPOINT || !SECRET) {
-    console.log('DASHBOARD_URL / WIDGET_HEALTH_SECRET not set — not reporting.');
+  if (!dashboardUrl || !secret) {
+    console.log(`REPORT ${result.viewport}: log only; DASHBOARD_URL / WIDGET_HEALTH_SECRET not set.`);
     return;
   }
-  const res = await fetch(`${ENDPOINT.replace(/\/$/, '')}/api/widget-health`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${SECRET}` },
-    body: JSON.stringify(result),
+  checkHalt();
+  const response = await fetch(`${dashboardUrl.replace(/\/$/, '')}/api/widget-health`, {
+    method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${secret}` },
+    body: JSON.stringify(result), signal: AbortSignal.timeout(15000), redirect: 'error',
   });
-  if (!res.ok) throw new Error(`Dashboard rejected the report: ${res.status} ${await res.text()}`);
-  console.log('Reported to dashboard.');
+  if (!response.ok) throw new Error(`Dashboard returned HTTP ${response.status} for ${result.viewport}.`);
+  console.log(`REPORT ${result.viewport}: recorded.`);
 }
 
-const started = Date.now();
-let browser;
-let result = { ok: false, stage: 'loaded', slotsFound: null, detail: 'check did not complete' };
-// Kept OUTSIDE `result` because the branches below reassign result wholesale;
-// the website verdict must survive whatever the widget verdict turns out to be.
-const site = { ok: null, status: null, ms: null };
-
-try {
-  browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-  page.setDefaultTimeout(20000);
-
-  // ── Website verdict — measured before, and independently of, the widget ──
-  const t0 = Date.now();
-  const resp = await page.goto(SITE, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  site.ms = Date.now() - t0;
-  site.status = resp?.status() ?? null;
-  // Slow but serving is still UP. Only a non-2xx/3xx (or a throw, handled in
-  // catch) means the site itself failed the patient.
-  site.ok = Boolean(resp && resp.status() < 400);
-
-  await page.waitForTimeout(3000);
-  await dismissOverlays(page);
-
-  // The widget reveals itself progressively: on load ONLY "Select Condition" and
-  // "Select Treatment" exist. So we look for the ENTRY field, not the time field.
-  const entry = await findWidget(page, { timeoutMs: 45000, labelText: 'Select Condition' });
-  if (!entry) {
-    const html = (await page.content().catch(() => '')) || '';
-    const widgetInDom = /Select\s*Condition/i.test(html) || /Select\s*Treatment/i.test(html);
-    result = widgetInDom
-      ? {
-          ok: false,
-          conclusive: false, // the check's problem, not the widget's
-          stage: 'loaded',
-          slotsFound: null,
-          detail: 'Monitor error (not a widget verdict): widget markup is present on the page but the check could not reach it.',
-        }
-      : {
-          ok: false,
-          conclusive: true, // genuinely absent — a patient could not start a booking
-          stage: 'loaded',
-          slotsFound: null,
-          detail: 'Booking widget did not render on the page — a patient could not start a booking.',
-        };
-    await page.screenshot({ path: 'widget-failure.png' }).catch(() => {});
-    throw new Error('__reported__');
-  }
-  const frame = entry.frame;
-  result.stage = 'widget';
-
-  // Walk the patient journey: condition → treatment. Only then do Visit Type,
-  // Select a Date and Select Time render.
-  const gotCondition = await pickOption(page, frame, 'Select Condition');
-  const gotTreatment = gotCondition ? await pickOption(page, frame, 'Select Treatment') : false;
-  if (!gotCondition || !gotTreatment) {
-    result = {
-      ok: false,
-      conclusive: false, // couldn't drive the form — says nothing about availability
-      stage: gotCondition ? 'treatment' : 'condition',
-      slotsFound: null,
-      detail: `Monitor error (not a widget verdict): could not select a ${gotCondition ? 'treatment' : 'condition'}.`,
-    };
-    await page.screenshot({ path: 'widget-failure.png' }).catch(() => {});
-    throw new Error('__reported__');
-  }
-  result.stage = 'treatment';
-
-  // Now the date/time fields should exist. If they never appear, the patient is
-  // genuinely stuck — that IS an outage.
-  const timeFound = await findWidget(page, { timeoutMs: 20000, labelText: 'Select Time' });
-  if (!timeFound) {
-    result = {
-      ok: false,
-      conclusive: true,
-      stage: 'treatment',
-      slotsFound: null,
-      detail: 'After choosing a condition and treatment the widget never offered a date/time step — a patient could not book.',
-    };
-    await page.screenshot({ path: 'widget-failure.png' }).catch(() => {});
-    throw new Error('__reported__');
-  }
-  const found = timeFound;
-  await found.label.scrollIntoViewIfNeeded().catch(() => {});
-
-  const field = (text) => frame.locator('label', { hasText: text }).first().locator('xpath=..');
-  const timeField = field('Select Time');
-
-  // A date is preselected, so slots normally load on their own. Nudge the date
-  // anyway when we can — that forces a fresh availability fetch rather than
-  // reading whatever was cached on load. Best-effort.
+export async function runProbe({
+  siteUrl = process.env.SITE_URL || 'https://www.dentalnation.com/en/',
+  dashboardUrl = process.env.DASHBOARD_URL,
+  secret = process.env.WIDGET_HEALTH_SECRET,
+  artifactDir = process.cwd(), timeout = 20000, browserType = chromium,
+} = {}) {
+  checkHalt();
+  const results = [];
+  let browser, launchError;
   try {
-    await field('Select a Date').click({ timeout: 5000 });
-    await page.waitForTimeout(1500);
-    const day = frame.locator('[role="gridcell"]:not([aria-disabled="true"]), button:not([disabled])').filter({ hasText: /^\d{1,2}$/ });
-    const n = await day.count();
-    if (n) {
-      await day.nth(Math.min(3, n - 1)).click({ timeout: 5000 });
-      result.stage = 'date';
+    browser = await browserType.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  } catch (error) { launchError = messageOf(error); }
+  let reportingFailed = false;
+  try {
+    for (const viewport of ['desktop', 'mobile']) {
+      checkHalt();
+      const result = browser
+        ? await probeViewport(browser, viewport, { siteUrl, artifactDir, timeout })
+        : { viewport, stage_reached: 'load', stage_attempted: 'load', stage: `${viewport}:load`,
+          ok: false, conclusive: false, detail: `Browser launch failed: ${launchError}`, duration_ms: 0,
+          durationMs: 0, siteOk: null, siteStatus: null, siteMs: null, slotsFound: null,
+          screenshot: null, screenshot_error: 'No browser page was available.' };
+      results.push(result);
+      try { await report(result, { dashboardUrl, secret }); }
+      catch (error) {
+        reportingFailed = true;
+        console.error(`REPORT_ERROR ${viewport}: ${messageOf(error)}`);
+      }
     }
-    await page.waitForTimeout(2500);
-  } catch {
-    // Date interaction unavailable — fall through and read whatever is loaded.
-  }
-  await page.keyboard.press('Escape').catch(() => {});
-
-  // ── The decisive test: can a patient actually SELECT a time? ──
-  // Listing slots is not enough. The reported fault is that the time appears
-  // choosable, the selection silently fails to register, and "Continue Booking"
-  // then rejects the form with "please select all fields". A check that only
-  // asserts slots are LISTED would pass straight through that and report the
-  // widget healthy while nobody could book.
-  result.stage = 'slots';
-
-  const read = async (loc) =>
-    (await loc.innerText().catch(() => null)) ?? (await loc.textContent().catch(() => '')) ?? '';
-
-  try {
-    await timeField.click({ timeout: 8000 });
-    await page.waitForTimeout(2500);
-  } catch {
-    // Not clickable — usually the empty/disabled state; the text read below says so.
-  }
-
-  const region = frame.locator('label', { hasText: 'Select Time' }).first().locator('xpath=../../../..');
-  const openText = `${await read(region)} ${await read(timeField)}`;
-
-  // Slots found the same way as every other option: by GEOMETRY. This step used
-  // to keep its own class-based selector, which matched nothing and reported
-  // "0 slots offered" as a real outage while the widget was serving times.
-  const timeOptions = await optionsBelow(frame, valueOf(frame, 'Select Time'), /(?<!\d)\d{1,2}:\d{2}(?!\d)/);
-  const offered = timeOptions.length;
-
-  if (NO_SLOTS_RE.test(openText)) {
-    // The widget SAID so. Unambiguous, and the exact symptom reported by staff.
-    result = {
-      ok: false,
-      conclusive: true,
-      stage: 'slots',
-      slotsFound: 0,
-      detail: 'Widget reported "No slots available" — patients cannot book.',
-    };
-  } else if (offered === 0) {
-    // Finding no options is NOT evidence of an empty dropdown: it is equally
-    // consistent with the check having failed to open or see the list, which has
-    // now happened three times running on this widget. Without the widget's own
-    // "No slots available" message there is nothing to distinguish the two, so
-    // this reports a monitor error rather than inventing an outage.
-    result = {
-      ok: false,
-      conclusive: false,
-      stage: 'slots',
-      slotsFound: 0,
-      detail: 'Monitor error (not a widget verdict): no time options were found, and the widget did not say "No slots available" — cannot tell an empty dropdown from one the check failed to read.',
-    };
-  } else {
-    // Pick one and verify it STICKS.
-    await timeOptions[0].el.click({ timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(2000);
-    await page.keyboard.press('Escape').catch(() => {}); // close the list before reading back
-    await page.waitForTimeout(500);
-    // Read ONLY the field's value element — the div immediately after the label.
-    // Reading the whole field container let the still-rendered option list ("11:00
-    // AM …") satisfy the time test, so a dead dropdown passed as healthy.
-    const valueEl = frame
-      .locator('label', { hasText: 'Select Time' })
-      .first()
-      .locator('xpath=following-sibling::div[1]');
-    const chosen = (await valueEl.count()) ? await read(valueEl) : await read(timeField);
-    const stuck = /(?<!\d)\d{1,2}:\d{2}(?!\d)/.test(chosen.replace(/select\s*time/i, ''));
-    result = stuck
-      ? {
-          ok: true,
-          conclusive: true,
-          stage: 'selected',
-          slotsFound: offered,
-          detail: `${offered} slot${offered === 1 ? '' : 's'} offered; selection registered (${chosen.replace(/\s+/g, ' ').trim().slice(0, 40)})`,
-        }
-      : {
-          ok: false,
-          conclusive: true,
-          stage: 'selected',
-          slotsFound: offered,
-          detail: `${offered} slot${offered === 1 ? '' : 's'} were listed but the time would not select — "Continue Booking" would reject the form. Patients cannot book.`,
-        };
-  }
-
-  if (!result.ok) await page.screenshot({ path: 'widget-failure.png' }).catch(() => {});
-} catch (e) {
-  if (e.message !== '__reported__') {
-    // conclusive:false — the run crashed, so it learned NOTHING about whether a
-    // patient could book. Recording this as an outage would put a fabricated
-    // DOWN on three dashboards, which is exactly what happened the first time.
-    // A navigation failure IS a website verdict: the page never served.
-    const navFailed = /goto|net::|ERR_|Timeout.*navigat/i.test(e.message);
-    if (navFailed) site.ok = false; // the page never served — that IS a site outage
-    result = {
-      ok: false,
-      conclusive: false,
-      stage: result.stage,
-      slotsFound: null,
-      detail: `Monitor error (not a widget verdict): ${e.message}`.slice(0, 400),
-    };
-  }
-} finally {
-  await browser?.close().catch(() => {});
+  } finally { await browser?.close(); }
+  return { results, reportingFailed };
 }
 
-result.durationMs = Date.now() - started;
-await report({ ...result, siteOk: site.ok, siteStatus: site.status, siteMs: site.ms });
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const { reportingFailed } = await runProbe();
+  if (reportingFailed) process.exitCode = 1;
+}

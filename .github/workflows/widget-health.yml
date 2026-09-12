@@ -1,17 +1,13 @@
 name: Booking widget health
 
-# MANUAL FALLBACK ONLY. The primary availability monitor runs inside the
-# dashboard's 15-minute Vercel cron (/api/cron/sync → lib/ops/slotsMonitor.ts),
-# using the PRACTO_AUTH credential already configured there — the vendor
-# confirmed the request_handler_key is a short-lived session token minted by a
-# login call, so no static-key secret can work and none is needed.
-#
-# This workflow stays for on-demand checks from the Actions tab:
-#   - with the SLOTS_API_AUTH secret ("user:password" for x-insta-auth) set,
-#     it runs the two-step slots-API check;
-#   - without it, it falls back to the old robot-patient browser check.
+# The dashboard's 15-minute Vercel cron remains the primary API monitor.
+# The browser job independently checks both viewport funnels through the empty
+# personal-information form. Scheduling remains disabled pending review by
+# Claude and authorization from Fahad at merge time.
 on:
-  workflow_dispatch: {} # on demand from the Actions tab; no schedule — the app cron is primary
+  workflow_dispatch: {}
+  # schedule:
+  #   - cron: '7,22,37,52 * * * *'
 
 # Never let two checks overlap.
 concurrency:
@@ -19,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check:
+  slots-api:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
@@ -42,13 +38,23 @@ jobs:
           WIDGET_HEALTH_SECRET: ${{ secrets.WIDGET_HEALTH_SECRET }}
         run: node scripts/slots-check.mjs
 
-      # ── Legacy robot-patient fallback (only while SLOTS_API_AUTH is unset) ──
-      - name: Install Playwright (fallback only)
-        if: env.HAS_SLOTS_AUTH != 'true'
-        run: npm install --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
+  full-funnel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
 
-      - name: Run the robot-patient check (fallback only)
-        if: env.HAS_SLOTS_AUTH != 'true'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false playwright@1.56.1 && npx playwright install --with-deps chromium
+
+      - name: Check probe boundaries against local fixtures
+        run: node --test scripts/widget-check.test.mjs
+
+      - name: Probe desktop and mobile through personal information
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://www.dentalnation.com/en/' }}
           DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
@@ -56,11 +62,11 @@ jobs:
         run: node scripts/widget-check.mjs
 
       # What the robot actually saw, when it saw a problem.
-      - name: Upload failure screenshot
+      - name: Upload failure screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: widget-failure-${{ github.run_id }}
-          path: widget-failure.png
+          path: widget-failure-*.png
           if-no-files-found: ignore
           retention-days: 14
