@@ -14,12 +14,13 @@ const fixture = String.raw`<!doctype html><html><head>
 .control{border:1px solid;padding:12px;cursor:pointer}.menu{background:#eee}.option{padding:12px;cursor:pointer}
 button,input{padding:12px;margin:4px}input{max-width:80%}.days{display:grid;grid-template-columns:repeat(7,1fr)}
 </style></head><body><main id="widget"></main><script>
+void (async () => {
 const root = document.querySelector('#widget');
 const mode = new URL(location.href).searchParams.get('mode');
 const mobile = matchMedia('(max-width: 600px)').matches;
 if(mode==='bootstrap'){
-  fetch('/api/widget-token',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accountId:1})});
-  throw new Error('Fixture waits for its bootstrap before rendering.');
+  const response = await fetch('/api/widget-token',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({accountId:1})});
+  if (!response.ok) throw new Error('Fixture bootstrap failed.');
 }
 const selections = {};
 function el(tag, text, parent) { const node = document.createElement(tag); node.textContent = text; parent?.append(node); return node; }
@@ -84,16 +85,27 @@ function showPersonal(){
   const otp=el('button','Send OTP',phone);otp.type='button';otp.disabled=true;
   otp.onclick=()=>fetch('/api/auth/otp/request',{method:'POST'});
 }
+})();
 </script></body></html>`;
 
 let server, browser, origin, artifacts;
 let rejectNextReport = false;
-const rows = [], writes = [];
+let redirectNextBootstrap = false;
+const rows = [], writes = [], bootstraps = [];
 
 before(async () => {
   checkHalt();
   artifacts = mkdtempSync(resolve('scripts', '.widget-check-test-'));
   server = createServer(async (req, res) => {
+    if (req.url === '/api/widget-token' && req.method === 'POST') {
+      let body = ''; for await (const chunk of req) body += chunk;
+      bootstraps.push(JSON.parse(body));
+      if (redirectNextBootstrap) {
+        redirectNextBootstrap = false;
+        res.writeHead(307, { location: '/api/bookings' }); res.end(); return;
+      }
+      res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); return;
+    }
     if (req.url === '/api/widget-health') {
       let body = ''; for await (const chunk of req) body += chunk;
       rows.push(JSON.parse(body));
@@ -139,6 +151,9 @@ test('desktop and mobile reach the empty form and post two compatible health row
     assert.equal(rows[start+i].stage, `${result.viewport}:personal_info`);
     assert.equal(rows[start+i].durationMs, result.duration_ms);
     assert.equal(result.safety.blocked_otp_requests, 0);
+    assert.equal(result.safety.forwarded_bootstrap_requests, 0);
+    assert.match(result.screenshot, new RegExp(`widget-personal-info-${result.viewport}\\.png$`));
+    assert.equal(readFileSync(result.screenshot).subarray(0,8).toString('hex'), '89504e470d0a1a0a');
   }
   assert.deepEqual(writes, []);
 });
@@ -183,6 +198,7 @@ test('personal_info requires the phone input as well as the heading and button',
 });
 
 test('a blocked widget credential bootstrap is reported as inconclusive', async () => {
+  const start = bootstraps.length;
   const result = await probeViewport(browser, 'desktop', {
     siteUrl: `${origin}/?mode=bootstrap`, artifactDir: artifacts, timeout: 900 });
   assert.equal(result.ok, false);
@@ -190,14 +206,108 @@ test('a blocked widget credential bootstrap is reported as inconclusive', async 
   assert.equal(result.stage_reached, 'load');
   assert.equal(result.stage_attempted, 'widget_visible');
   assert.equal(result.safety.blocked_bootstrap_requests, 1);
+  assert.equal(result.safety.forwarded_bootstrap_requests, 0);
+  assert.equal(bootstraps.length, start);
   assert.match(result.detail, /POST \/api\/widget-token was blocked/);
   assert.deepEqual(writes, []);
+});
+
+test('explicit bootstrap opt-in reaches personal_info once per viewport on the local fixture', async () => {
+  const start = bootstraps.length;
+  const { results } = await runProbe({ siteUrl: `${origin}/?mode=bootstrap`,
+    dashboardUrl: '', secret: '', artifactDir: artifacts, timeout: 2000,
+    allowWidgetBootstrap: true });
+  assert.deepEqual(bootstraps.slice(start), [{ accountId: 1 }, { accountId: 1 }]);
+  for (const result of results) {
+    assert.equal(result.ok, true);
+    assert.equal(result.stage_reached, 'personal_info');
+    assert.equal(result.safety.forwarded_bootstrap_requests, 1);
+    assert.ok(Object.entries(result.safety).every(([key, value]) => !key.startsWith('blocked_') || value === 0));
+    assert.match(result.screenshot, new RegExp(`widget-personal-info-${result.viewport}\\.png$`));
+    assert.equal(readFileSync(result.screenshot).subarray(0,8).toString('hex'), '89504e470d0a1a0a');
+  }
+  assert.deepEqual(writes, []);
+});
+
+test('bootstrap opt-in requires the exact request and reserves one concurrent attempt', async () => {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  const start = bootstraps.length;
+  try {
+    const safety = await installReadOnlyGuard(context, origin, { allowWidgetBootstrap: true });
+    const page = await context.newPage(); await page.goto(origin);
+    await page.evaluate(async () => {
+      const send = async (path, body, method = 'POST', type = 'application/json') => {
+        try { await fetch(path, { method, headers: { 'content-type': type }, body }); } catch {}
+      };
+      await send('/api/widget-token', '{"accountId":2}');
+      await send('/api/widget-token', '{"accountId":"1"}');
+      await send('/api/widget-token', '{"accountId":1,"extra":true}');
+      await send('/api/widget-token', 'null');
+      await send('/api/widget-token', '[{"accountId":1}]');
+      await send('/api/widget-token', '{');
+      await send('/api/widget-token?extra=1', '{"accountId":1}');
+      await send('/api/widget-token/extra', '{"accountId":1}');
+      await send('/api/widget-token', '{"accountId":1}', 'PUT');
+      await send('/api/widget-token', '{"accountId":1}', 'POST', 'text/plain');
+    });
+    assert.equal(safety.blocked_write_requests, 10);
+    assert.equal(safety.forwarded_bootstrap_requests, 0);
+    assert.equal(bootstraps.length, start);
+    await page.evaluate(async () => {
+      await Promise.all([0, 1].map(async () => {
+        try { await fetch('/api/widget-token', { method: 'POST',
+          headers: { 'content-type': 'application/json' }, body: '{"accountId":1}' }); } catch {}
+      }));
+    });
+    assert.equal(safety.forwarded_bootstrap_requests, 1);
+    assert.equal(safety.blocked_write_requests, 11);
+    assert.deepEqual(bootstraps.slice(start), [{ accountId: 1 }]);
+    assert.deepEqual(writes, []);
+  } finally { await context.close(); }
+});
+
+test('bootstrap opt-in does not allow a different origin', async () => {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  const start = bootstraps.length;
+  try {
+    const safety = await installReadOnlyGuard(context, 'https://example.invalid', { allowWidgetBootstrap: true });
+    const page = await context.newPage(); await page.goto(origin);
+    await page.evaluate(async () => {
+      try { await fetch('/api/widget-token', { method: 'POST',
+        headers: { 'content-type': 'application/json' }, body: '{"accountId":1}' }); } catch {}
+    });
+    assert.equal(safety.forwarded_bootstrap_requests, 0);
+    assert.equal(safety.blocked_write_requests, 1);
+    assert.equal(bootstraps.length, start);
+    assert.deepEqual(writes, []);
+  } finally { await context.close(); }
+});
+
+test('bootstrap redirects and subsequent retries never reach the mutation endpoint', async () => {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  const start = bootstraps.length;
+  try {
+    const safety = await installReadOnlyGuard(context, origin, { allowWidgetBootstrap: true });
+    const page = await context.newPage(); await page.goto(origin);
+    redirectNextBootstrap = true;
+    await page.evaluate(async () => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try { await fetch('/api/widget-token', { method: 'POST',
+          headers: { 'content-type': 'application/json' }, body: '{"accountId":1}' }); } catch {}
+      }
+    });
+    assert.equal(safety.forwarded_bootstrap_requests, 1);
+    assert.equal(safety.blocked_bootstrap_requests, 2);
+    assert.equal(safety.blocked_write_requests, 2);
+    assert.deepEqual(bootstraps.slice(start), [{ accountId: 1 }]);
+    assert.deepEqual(writes, []);
+  } finally { redirectNextBootstrap = false; await context.close(); }
 });
 
 test('network and DOM guards stop OTP, lead, booking and direct form submission', async () => {
   const context = await browser.newContext({ serviceWorkers: 'block' });
   try {
-    const safety = await installReadOnlyGuard(context, origin);
+    const safety = await installReadOnlyGuard(context, origin, { allowWidgetBootstrap: true });
     const page = await context.newPage(); await page.goto(origin);
     await page.evaluate(async () => {
       const form = document.createElement('form'); form.action='/api/bookings'; form.method='POST';

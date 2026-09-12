@@ -26,7 +26,12 @@
  * HARD STOP: never fill personal information, submit a form, click Send OTP or
  * proceed past personal_info. Network and DOM guards enforce this boundary.
  * Analytics are blocked to keep synthetic visits out of the conversion funnel.
- * The only allowed POST from the page is the vendor's read-only slot lookup.
+ * By default the only allowed POST is the vendor's read-only slot lookup.
+ * Programmatic callers may explicitly set allowWidgetBootstrap: true for one
+ * same-origin POST /api/widget-token with exactly {accountId:1} per viewport.
+ * This option defaults off, has no environment toggle, and never permits a
+ * redirect, another account, extra fields, or a repeated bootstrap request.
+ * The CLI retains its existing boundary; no live bootstrap is enabled here.
  * A guard intervention makes the result inconclusive, not a clinic outage.
  * Known live-verification blocker: the site's POST /api/widget-token bootstrap
  * is blocked too. Its server-side effects and credential scope are unverified;
@@ -34,7 +39,8 @@
  *
  * RESULT is the exact ingestion payload; stage stores <viewport>:<stage_reached>
  * in the existing column, and durationMs preserves the existing API contract.
- * Failed viewports save widget-failure-<viewport>.png in the working directory.
+ * Failed viewports save widget-failure-<viewport>.png in the working directory;
+ * successful stops save widget-personal-info-<viewport>.png.
  * Widget failures are data points (exit 0); a dashboard reporting failure exits
  * 1 after attempting BOTH rows. No OTP, payment or booking completion is tested.
  */
@@ -74,11 +80,11 @@ async function until(page, predicate, timeout, message, conclusive = false) {
 }
 
 /** Browser-side traffic is deny-by-default for mutations, including beacons. */
-export async function installReadOnlyGuard(context, siteUrl) {
+export async function installReadOnlyGuard(context, siteUrl, { allowWidgetBootstrap = false } = {}) {
   const safety = { blocked_otp_requests: 0, blocked_sensitive_requests: 0,
     blocked_write_requests: 0, blocked_bootstrap_requests: 0,
     blocked_tracking_requests: 0, blocked_submissions: 0,
-    blocked_sensitive_clicks: 0 };
+    blocked_sensitive_clicks: 0, forwarded_bootstrap_requests: 0 };
   const siteOrigin = new URL(siteUrl).origin;
   await context.route('**/*', async (route) => {
     const req = route.request();
@@ -97,7 +103,18 @@ export async function installReadOnlyGuard(context, siteUrl) {
     const availabilityRead = req.method() === 'POST'
       && ['https://appointment.zavis.ai', siteOrigin].includes(url.origin)
       && url.pathname === '/api/professionals/available-slots';
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method()) && !availabilityRead) {
+    let bootstrapExchange = false;
+    if (allowWidgetBootstrap === true && safety.forwarded_bootstrap_requests === 0
+      && req.method() === 'POST' && url.origin === siteOrigin
+      && url.pathname === '/api/widget-token' && !url.search && !url.username && !url.password
+      && /^application\/json(?:\s*;|$)/i.test(req.headers()['content-type'] || '')) {
+      try {
+        const body = JSON.parse(req.postData() || '');
+        bootstrapExchange = body !== null && !Array.isArray(body)
+          && typeof body === 'object' && Object.keys(body).length === 1 && body.accountId === 1;
+      } catch { /* Malformed bootstrap bodies retain the default write block. */ }
+    }
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method()) && !availabilityRead && !bootstrapExchange) {
       safety.blocked_write_requests++;
       if (url.origin === siteOrigin && url.pathname === '/api/widget-token') {
         safety.blocked_bootstrap_requests++;
@@ -106,11 +123,18 @@ export async function installReadOnlyGuard(context, siteUrl) {
     }
     // fetch with zero redirects ensures a read endpoint cannot redirect a POST
     // to an unguarded mutation endpoint (Playwright routes only the first URL).
-    if (availabilityRead) {
+    if (availabilityRead || bootstrapExchange) {
+      // Reserve the single attempt before any await so concurrent requests
+      // cannot consume the exception twice, even if the first request fails.
+      if (bootstrapExchange) {
+        if (existsSync(STOP_FILE)) return route.abort('blockedbyclient');
+        safety.forwarded_bootstrap_requests++;
+      }
       try {
         const response = await route.fetch({ maxRedirects: 0, timeout: 20000 });
         if (response.status() >= 300 && response.status() < 400) {
           safety.blocked_write_requests++;
+          if (bootstrapExchange) safety.blocked_bootstrap_requests++;
           return route.abort('blockedbyclient');
         }
         return route.fulfill({ response });
@@ -212,6 +236,7 @@ function messageOf(error) {
 
 export async function probeViewport(browser, viewport, {
   siteUrl, artifactDir = process.cwd(), timeout = 20000, now = new Date(),
+  allowWidgetBootstrap = false,
 } = {}) {
   checkHalt();
   const started = Date.now();
@@ -229,7 +254,7 @@ export async function probeViewport(browser, viewport, {
       ...(viewport === 'mobile' ? devices['iPhone 14'] : { viewport: { width: 1440, height: 1000 } }),
       timezoneId: 'Asia/Dubai', locale: 'en-US', serviceWorkers: 'block',
     });
-    safety = await installReadOnlyGuard(context, siteUrl);
+    safety = await installReadOnlyGuard(context, siteUrl, { allowWidgetBootstrap });
     page = await context.newPage();
     page.setDefaultTimeout(timeout);
     const navStarted = Date.now();
@@ -338,16 +363,18 @@ export async function probeViewport(browser, viewport, {
   } finally {
     if (safety) {
       result.safety = safety;
-      if (Object.entries(safety).some(([key, count]) => key !== 'blocked_tracking_requests' && count > 0)) {
+      if (Object.entries(safety).some(([key, count]) => key.startsWith('blocked_')
+        && key !== 'blocked_tracking_requests' && count > 0)) {
         result.ok = false;
         result.conclusive = false;
         result.detail = `Safety guard intervened; reached ${result.stage_reached}. ${result.detail}`;
       }
     }
-    if (!result.ok && page && !existsSync(STOP_FILE)) {
+    if (page && !existsSync(STOP_FILE)) {
       try {
         checkHalt();
-        const path = resolve(artifactDir, `widget-failure-${viewport}.png`);
+        const prefix = result.ok ? 'widget-personal-info' : 'widget-failure';
+        const path = resolve(artifactDir, `${prefix}-${viewport}.png`);
         await page.screenshot({ path, fullPage: result.stage_reached === 'load', timeout: 10000 });
         result.screenshot = path;
       } catch (error) { result.screenshot_error = messageOf(error); }
@@ -381,6 +408,7 @@ export async function runProbe({
   dashboardUrl = process.env.DASHBOARD_URL,
   secret = process.env.WIDGET_HEALTH_SECRET,
   artifactDir = process.cwd(), timeout = 20000, browserType = chromium,
+  allowWidgetBootstrap = false,
 } = {}) {
   checkHalt();
   const results = [];
@@ -393,7 +421,7 @@ export async function runProbe({
     for (const viewport of ['desktop', 'mobile']) {
       checkHalt();
       const result = browser
-        ? await probeViewport(browser, viewport, { siteUrl, artifactDir, timeout })
+        ? await probeViewport(browser, viewport, { siteUrl, artifactDir, timeout, allowWidgetBootstrap })
         : { viewport, stage_reached: 'load', stage_attempted: 'load', stage: `${viewport}:load`,
           ok: false, conclusive: false, detail: `Browser launch failed: ${launchError}`, duration_ms: 0,
           durationMs: 0, siteOk: null, siteStatus: null, siteMs: null, slotsFound: null,
