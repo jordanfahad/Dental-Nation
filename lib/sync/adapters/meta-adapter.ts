@@ -1,6 +1,7 @@
 import 'server-only';
 import type { AdminClient } from '@/lib/supabase/server';
 import { getMetaConfig, META_LEAD_ACTION_TYPES, type MetaConfig } from '@/config/meta';
+import { mapMetaAdInsight } from '../meta-ad-insights';
 
 /**
  * Meta (Facebook/Instagram) Ads adapter — pulls campaign-level DAILY insights
@@ -162,12 +163,6 @@ export async function syncMeta(supabase: AdminClient, opts: MetaSyncOpts = {}): 
 
 const AD_FIELDS = 'ad_id,ad_name,adset_name,campaign_id,campaign_name,spend,impressions,clicks,actions,date_start,date_stop';
 
-interface MetaAdRow extends MetaRow {
-  ad_id?: string;
-  ad_name?: string;
-  adset_name?: string;
-}
-
 function adInsightsUrl(cfg: MetaConfig, accountId: string, from: string, to: string): string {
   const tr = encodeURIComponent(JSON.stringify({ since: from, until: to }));
   return (
@@ -192,47 +187,40 @@ export async function syncMetaAds(supabase: AdminClient, opts: MetaSyncOpts = {}
     const to = opts.to ?? iso(new Date());
     const from = opts.from ?? iso(new Date(new Date(to).getTime() - (days - 1) * 86400_000));
 
-    const all: { row: MetaAdRow; account: string }[] = [];
+    const all: { row: unknown; account: string }[] = [];
     for (const account of cfg.accountIds) {
-      const rows: MetaAdRow[] = [];
       let url: string | null = adInsightsUrl(cfg, account, from, to);
       for (let guard = 0; url && guard < 200; guard++) {
         const res: Response = await fetch(url, { cache: 'no-store' });
         const body: unknown = await res.json().catch(() => null);
-        if (!body || typeof body !== 'object') break;
-        const obj = body as { data?: MetaAdRow[]; paging?: { next?: string }; error?: { message?: string } };
-        if (obj.error) throw new Error(`Meta API: ${obj.error.message ?? 'unknown error'}`);
-        if (Array.isArray(obj.data)) rows.push(...obj.data);
+        if (!res.ok || !body || typeof body !== 'object') throw new Error('meta_ad_response_unavailable');
+        const obj = body as { data?: unknown[]; paging?: { next?: string }; error?: unknown };
+        if (obj.error || !Array.isArray(obj.data)) throw new Error('invalid_meta_ad_response');
+        for (const row of obj.data) all.push({ row, account });
         url = obj.paging?.next ?? null;
+        if (url) {
+          const next = new URL(url);
+          if (next.origin !== 'https://graph.facebook.com' || next.username || next.password) {
+            throw new Error('invalid_meta_ad_pagination');
+          }
+        }
       }
-      for (const row of rows) all.push({ row, account });
+      if (url) throw new Error('meta_ad_pagination_limit');
     }
 
-    const records = all.map(({ row, account }) => ({
-      key: `${account}|${row.ad_id ?? 'ad'}|${row.date_start ?? 'na'}`,
-      account_id: account,
-      ad_id: row.ad_id ?? null,
-      ad_name: row.ad_name ?? null,
-      adset_name: row.adset_name ?? null,
-      campaign_id: row.campaign_id ?? null,
-      campaign_name: row.campaign_name ?? null,
-      date: row.date_start ?? null,
-      spend: row.spend != null ? Number(row.spend) || 0 : null,
-      impressions: row.impressions != null ? Number(row.impressions) || 0 : null,
-      clicks: row.clicks != null ? Number(row.clicks) || 0 : null,
-      leads: leadsFromActions(row.actions),
-      data: row as unknown as Record<string, unknown>,
-      fetched_at: new Date().toISOString(),
-    }));
+    const fetchedAt = new Date().toISOString();
+    const records = all.map(({ row, account }) => mapMetaAdInsight(account, row, META_LEAD_ACTION_TYPES, fetchedAt));
     const byKey = new Map(records.map((r) => [r.key, r]));
     const deduped = [...byKey.values()];
     for (let i = 0; i < deduped.length; i += 500) {
       const { error } = await supabase.from('meta_ad_insights_raw').upsert(deduped.slice(i, i + 500), { onConflict: 'key' });
-      if (error) throw new Error(`ad-level upsert failed: ${error.message}`);
+      if (error) throw new Error('meta_ad_upsert_failed');
     }
     return { ok: true, fetched: all.length, stored: deduped.length, accounts: cfg.accountIds.length };
   } catch (err) {
-    return { ok: false, fetched: 0, stored: 0, accounts: 0, error: (err as Error).message };
+    const message = err instanceof Error ? err.message : '';
+    const safeMessage = /^(invalid_meta_ad_\w+|meta_ad_\w+)$/.test(message) ? message : 'meta_ad_sync_failed';
+    return { ok: false, fetched: 0, stored: 0, accounts: 0, error: safeMessage };
   }
 }
 

@@ -63,6 +63,7 @@ export async function ChannelTree({ range, grp, chan }: { range: { from: string;
       araby={araby}
       social={social}
       seo={seo}
+      rangeEnd={range.to}
       rangeQs={`&from=${range.from}&to=${range.to}&preset=custom`}
       initialChan={chan}
       initialGroup={grp === 'offline' ? 'offline' : 'online'}

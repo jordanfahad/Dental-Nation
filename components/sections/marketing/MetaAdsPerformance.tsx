@@ -1,10 +1,12 @@
 import { getMetaAdsDetail } from '@/lib/meta/detail';
+import { getMetaAdReport } from '@/lib/meta/ad-report';
 import { Card, SectionHeader } from '@/components/ui/Card';
 import { DataGapInline } from '@/components/ui/DataGap';
 import { KpiBand, type KpiItem } from '@/components/charts/KpiBand';
 import { ownerFor } from '@/config/data-gap-owners';
-import { dubaiDateLabel } from '@/lib/dates';
+import { dubaiDateLabel, dubaiToday, trailingDates } from '@/lib/dates';
 import { MetaAdsView } from './MetaAdsView';
+import { RunningMetaAds } from './RunningMetaAds';
 
 const aed = (n: number) => `AED ${Math.round(n).toLocaleString('en-US')}`;
 const int = (n: number) => Math.round(n).toLocaleString('en-US');
@@ -18,16 +20,25 @@ const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
  * the client MetaAdsView so filtering is instant.
  */
 export async function MetaAdsPerformance({ range, mcamp }: { range?: { from: string; to: string }; mcamp?: string } = {}) {
-  const r = await getMetaAdsDetail(range ?? {});
+  const end = range?.to ?? dubaiToday();
+  const selectedRange = range ?? { from: trailingDates(end, 30)[0], to: end };
+  const [r, adReport] = await Promise.all([
+    getMetaAdsDetail(selectedRange),
+    getMetaAdReport(selectedRange, mcamp),
+  ]);
+  const runningAds = <RunningMetaAds report={adReport} range={selectedRange} campaign={mcamp} />;
 
   if (!r.available) {
     return (
-      <Card>
-        <SectionHeader tag="M" eyebrow="Meta Ads · live" title="Meta Ads Performance" />
-        <div className="px-5 pb-5 pt-4">
-          <DataGapInline detail={r.note ?? 'Meta Ads detail unavailable'} owner={ownerFor('spend')} />
-        </div>
-      </Card>
+      <div className="space-y-5">
+        {runningAds}
+        <Card>
+          <SectionHeader tag="M" eyebrow="Meta Ads · live" title="Meta Ads Performance" />
+          <div className="px-5 pb-5 pt-4">
+            <DataGapInline detail={r.note ?? 'Meta Ads detail unavailable'} owner={ownerFor('spend')} />
+          </div>
+        </Card>
+      </div>
     );
   }
 
@@ -46,6 +57,7 @@ export async function MetaAdsPerformance({ range, mcamp }: { range?: { from: str
 
   return (
     <div className="space-y-5">
+      {runningAds}
       <Card>
         <SectionHeader
           tag="M" eyebrow="Meta Ads · live" title="Meta Ads Performance"

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { MarketingReport, MktCampaign } from '@/lib/marketing/report';
 import type { ArabyReport } from '@/lib/arabyads/report';
 import { ownerFor } from '@/config/data-gap-owners';
-import { isLiveCampaign, maxLastDate } from '@/lib/marketing/recency';
+import { isLiveCampaign } from '@/lib/marketing/recency';
 
 /**
  * Marketing channel tree — the fixed four-level hierarchy every marketing
@@ -288,8 +288,7 @@ function CampaignRow({ c, rank, totalSpend, anchor, rangeQs }: { c: MktCampaign;
   );
 }
 
-function CampaignLadder({ campaigns, totalSpend, rangeQs }: { campaigns: MktCampaign[]; totalSpend: number; rangeQs: string }) {
-  const anchor = maxLastDate(campaigns);
+function CampaignLadder({ campaigns, totalSpend, rangeQs, anchor }: { campaigns: MktCampaign[]; totalSpend: number; rangeQs: string; anchor: string }) {
   const top = campaigns.slice(0, 10);
   const rest = campaigns.slice(10);
   const restSpend = rest.reduce((a, c) => a + c.spend, 0);
@@ -333,15 +332,15 @@ function CampaignLadder({ campaigns, totalSpend, rangeQs }: { campaigns: MktCamp
  * ABOVE the lifetime ladder. This is what makes a fresh September launch
  * visible on day one instead of ranking last by lifetime spend.
  */
-function RunningNow({ campaigns, rangeQs }: { campaigns: MktCampaign[]; rangeQs: string }) {
-  const anchor = maxLastDate(campaigns);
-  const live = campaigns.filter((c) => isLiveCampaign(c, anchor));
+function RunningNow({ campaigns, rangeQs, anchor }: { campaigns: MktCampaign[]; rangeQs: string; anchor: string }) {
+  const live = campaigns.filter((c) => isLiveCampaign(c, anchor))
+    .sort((a, b) => (b.firstDate ?? '').localeCompare(a.firstDate ?? '') || (b.lastDate ?? '').localeCompare(a.lastDate ?? ''));
   if (live.length === 0) return null;
   return (
     <div className="rounded-xl border-2 p-3.5" style={{ borderColor: '#2C5E3F33', backgroundColor: '#f4f8f3' }}>
       <p className="mb-2 flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-wide" style={{ color: '#2C5E3F' }}>
         <span className="h-2 w-2 animate-pulse rounded-full" style={{ backgroundColor: '#2C5E3F' }} />
-        Running now — {int(live.length)} campaign{live.length === 1 ? '' : 's'} with delivery this week (as of {anchor})
+        Running now — {int(live.length)} campaign{live.length === 1 ? '' : 's'} with insight rows in the final 7 days ending {anchor}
       </p>
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {live.map((c) => (
@@ -353,7 +352,7 @@ function RunningNow({ campaigns, rangeQs }: { campaigns: MktCampaign[]; rangeQs:
             <p className="mt-1 text-[10px] tabular-nums" style={{ color: INK }}>
               {aed(c.spend)} · {int(c.reportedLeads)} leads{c.costPerReported != null ? ` · ${aed(c.costPerReported)}/lead` : ''}
             </p>
-            <p className="mt-0.5 text-[9.5px]" style={{ color: OLIVE }}>{c.firstDate ?? '—'} → {c.lastDate ?? '—'} · drill in →</p>
+            <p className="mt-0.5 text-[9.5px]" style={{ color: OLIVE }}>First seen {c.firstDate ?? '—'} · last seen {c.lastDate ?? '—'} in this window · drill in →</p>
           </a>
         ))}
       </div>
@@ -361,7 +360,7 @@ function RunningNow({ campaigns, rangeQs }: { campaigns: MktCampaign[]; rangeQs:
   );
 }
 
-function PerformanceDrill({ mkt, rangeQs }: { mkt: Mkt; rangeQs: string }) {
+function PerformanceDrill({ mkt, rangeQs, rangeEnd }: { mkt: Mkt; rangeQs: string; rangeEnd: string }) {
   const meta = mkt.platforms.find((p) => p.platform === 'Meta');
   const google = mkt.platforms.find((p) => p.platform === 'Google');
   const gCount = mkt.campaigns.filter((c) => c.platform === 'Google').length;
@@ -376,7 +375,7 @@ function PerformanceDrill({ mkt, rangeQs }: { mkt: Mkt; rangeQs: string }) {
         <Stat v={mkt.ga4.available ? int(mkt.ga4.paidLeads) : null} l="GA4 paid leads" s="independent site check" gap={mkt.ga4.note ?? 'GA4 unavailable'} />
       </div>
 
-      <RunningNow campaigns={mkt.campaigns} rangeQs={rangeQs} />
+      <RunningNow campaigns={mkt.campaigns} rangeQs={rangeQs} anchor={rangeEnd} />
 
       {google || meta ? (
         <div>
@@ -396,7 +395,7 @@ function PerformanceDrill({ mkt, rangeQs }: { mkt: Mkt; rangeQs: string }) {
         {mkt.campaigns.length === 0 ? (
           <GapNote>No campaign rows in the synced window — owner: {ownerFor('spend')}.</GapNote>
         ) : (
-          <CampaignLadder campaigns={mkt.campaigns} totalSpend={mkt.totals.adSpend} rangeQs={rangeQs} />
+          <CampaignLadder campaigns={mkt.campaigns} totalSpend={mkt.totals.adSpend} rangeQs={rangeQs} anchor={rangeEnd} />
         )}
         <DeepDive links={[
           { label: 'Google Ads deep-dive', href: `?tab=marketing&mtab=google${rangeQs}` },
@@ -687,8 +686,8 @@ function FlowMap({ group, setGroup, chan, setChan, rangeQs }: {
   );
 }
 
-export function ChannelTreeView({ mkt, araby, social, seo, rangeQs, initialChan, initialGroup }: {
-  mkt: Mkt; araby: ArabyReport | null; social: SocialLite | null; seo: SeoLite | null; rangeQs: string;
+export function ChannelTreeView({ mkt, araby, social, seo, rangeQs, rangeEnd, initialChan, initialGroup }: {
+  mkt: Mkt; araby: ArabyReport | null; social: SocialLite | null; seo: SeoLite | null; rangeQs: string; rangeEnd: string;
   initialChan?: string; initialGroup: 'online' | 'offline';
 }) {
   // The whole tree is data-complete after ONE server fetch — every drilldown
@@ -836,7 +835,7 @@ export function ChannelTreeView({ mkt, araby, social, seo, rangeQs, initialChan,
               />
               <div className="rounded-xl border bg-white p-4" style={{ borderColor: LINE }}>
                 {active.key === 'performance' ? (
-                  <PerformanceDrill mkt={mkt} rangeQs={rangeQs} />
+                  <PerformanceDrill mkt={mkt} rangeQs={rangeQs} rangeEnd={rangeEnd} />
                 ) : active.key === 'affiliates' ? (
                   <AffiliatesDrill araby={araby} rangeQs={rangeQs} />
                 ) : active.key === 'crm' ? (
