@@ -4,7 +4,8 @@ import { CHANNELS } from '@/config/growth-channels';
 import { computeNewPatientAcquisition, type BillInput } from '@/lib/executive/acquisitionCore';
 import { leadTrackerChannel, tagHit } from '@/lib/growth/attribution';
 import type { GrowthReport } from '@/lib/growth/channelPerformance';
-import { addDays, validDay, type GbpPlan } from '@/lib/gbp/plan';
+import { addDays, dubaiDay, validDay, type GbpPlan } from '@/lib/gbp/plan';
+import { readTrackerRow } from '@/lib/lead-tracker/branch';
 
 export const GROUPS = ['Paid digital', 'Organic digital', 'Direct & walk-in', 'Referral', 'Existing patients', 'Unclassified'] as const;
 export type PerfGroup = typeof GROUPS[number];
@@ -27,6 +28,8 @@ export const DEMAND_NOTE = 'Gross enquiries = raw tracker rows before deduplicat
 export function performanceChannel(sourceType: string, inquiryPlatform: string, preferredChannel: string, notes = ''): string | null {
   const tagged = tagHit(`${notes} ${sourceType} ${preferredChannel}`.toLowerCase());
   if (tagged) return tagged;
+  // WEBSTE is an observed desk misspelling; this correction is performance-only.
+  if (/webste/i.test(sourceType) || /webste/i.test(inquiryPlatform)) return 'website';
   const channel = leadTrackerChannel(sourceType, inquiryPlatform, preferredChannel);
   // Every non-WhatsApp result is explicit. Preserve WhatsApp only when its
   // existing tracker rule matched, rather than the identical fallback value.
@@ -34,26 +37,22 @@ export function performanceChannel(sourceType: string, inquiryPlatform: string, 
   return channel !== 'whatsapp' || st.includes('whatsapp') || ip.includes('whatsapp') || ip.includes('zavis') ? channel : null;
 }
 export interface GrossRow { date: string; clinic: GmbClinicKey | null; group: PerfGroup }
-export function parseGrossRows(rows: { data: Record<string, unknown> }[]) {
-  let undated = 0;
+export function parseGrossRows(rows: { data: Record<string, unknown> }[], today = dubaiDay()) {
+  if (!validDay(today)) throw new Error('Invalid gross reporting day');
+  let noDate = 0, invalidDate = 0, headerEchoRows = 0, futureDated = 0;
   const parsed: GrossRow[] = [];
   for (const { data: d } of rows) {
     const s = (k: string) => String(d[k] ?? '').trim();
-    let date = s('Date');
-    const m = date.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
-    if (m) date = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-    if (!validDay(date)) { undated++; continue; }
-    const branch = `${s('Clinic / Branch')} ${s('_source_tab')}`.toLowerCase();
-    const hits = [
-      { key: 'dental-nation' as const, match: /al[ -]?wasl|dn campaign|dental nation/.test(branch) },
-      { key: 'dr-tosun' as const, match: /tosun|\btdc\b/.test(branch) },
-      { key: 'al-maher' as const, match: /maher|\bamc\b/.test(branch) },
-    ].filter((b) => b.match);
+    const row = readTrackerRow({ clinic: d['Clinic / Branch'], date: d.Date, rawRow: d }, today);
+    if (row.kind === 'header-echo') { headerEchoRows++; continue; }
+    if (row.kind === 'no-date') { noDate++; continue; }
+    if (row.kind === 'invalid-date') { invalidDate++; continue; }
+    if (row.kind === 'future-dated') futureDated++;
     const notes = ['Notes / Remarks', 'Follow-up Remarks', 'Follow up Remarks'].map(s).join(' ');
     const channel = performanceChannel(s('Source Type'), s('Inquiry Platform'), s('Preferred Channel'), notes);
-    parsed.push({ date, clinic: hits.length === 1 ? hits[0].key : null, group: groupOf(channel) });
+    parsed.push({ date: row.date!, clinic: row.branch === 'unassigned' ? null : row.branch, group: groupOf(channel) });
   }
-  return { rows: parsed, undated };
+  return { rows: parsed, undated: noDate + invalidDate, noDate, invalidDate, headerEchoRows, futureDated, today };
 }
 export interface FunnelRow { clinic: string; group: string; gross: number | null; net: number | null; bookings: number | null; shows: number | null; billed: number | null; revenue: number | null }
 export interface PatientSplit { clinic: string; total: number | null; new: number | null; existing: number | null; unclassified: number | null; note: string }
@@ -83,10 +82,10 @@ export function patientSplits(bills: BillInput[], from: string, to: string): Pat
 }
 
 export function buildPeriod(from: string, to: string, reports: { all: GrowthReport; wasl: GrowthReport; tosun: GrowthReport }, gross: ReturnType<typeof parseGrossRows>, bills: BillInput[]): PerformancePeriod {
-  const raw = gross.rows.filter((r) => r.date >= from && r.date <= to);
+  const raw = gross.rows.filter((r) => r.date >= from && r.date <= to && r.date <= gross.today);
   const summarise = (report: GrowthReport | null, label: string, clinic: GmbClinicKey | null, group?: PerfGroup): FunnelRow => {
     const channels = report?.channels.filter((c) => !group || groupOf(c.key) === group);
-    const sum = (key: 'enquiries' | 'booked' | 'showed' | 'treated' | 'revenue') => channels?.reduce((n, c) => n + c[key], 0) ?? null;
+    const sum = (key: 'enquiries' | 'booked' | 'showed' | 'treated' | 'revenue') => group === 'Unclassified' ? null : channels?.reduce((n, c) => n + c[key], 0) ?? null;
     return { clinic: label, group: group ?? 'Total',
       gross: raw.filter((r) => (!clinic || r.clinic === clinic) && (!group || r.group === group)).length,
       net: clinic === 'dr-tosun' || clinic === 'al-maher' ? null : sum('enquiries'), bookings: sum('booked'), shows: sum('showed'),
@@ -115,7 +114,7 @@ export function buildPeriod(from: string, to: string, reports: { all: GrowthRepo
       const last = bills.filter((b) => String(b.data?.bill_status ?? '').toUpperCase() !== 'CANCELLED' && (clinicOfCenter(String(b.data?.center_name ?? '')) === 'dr-tosun') === (label === 'Dr Tosun')).map((b) => b.bill_date ?? '').filter(Boolean).sort().at(-1);
       return `${label} billing feed: latest recorded bill ${last || 'unavailable'}. Period totals describe recorded non-cancelled bills; later missing days are not proof of no business.`;
     }),
-    `${raw.filter((r) => !r.clinic).length} gross tracker rows have no unambiguous branch; included only in Group. ${gross.undated} undated/invalid-date raw rows excluded from both periods.`,
+    `${raw.filter((r) => !r.clinic).length} gross tracker rows have no recognised branch; included only in Group. ${gross.headerEchoRows} header-echo rows, ${gross.noDate} no-date rows and ${gross.invalidDate} invalid-date rows excluded. ${gross.futureDated} future-dated rows after ${gross.today} (Dubai) retained raw and excluded from day windows.`,
     'Clinic totals include unattributed billing. Group channel rows plus Unattributed billing reconcile to Group total.',
     ...reports.all.notes,
   ] };

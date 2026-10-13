@@ -66,3 +66,16 @@ test('performance reader reads stored data only and keeps period-limited outcome
   assert.equal(brief.yesterday.to, '2026-10-11'); assert.equal(brief.mtd.from, '2026-10-01');
   await assert.rejects(() => readPerformanceBrief('2026-10-12', fixtureDb({}, 'performance_notes'), gbpFixture()), /note read failed/);
 });
+
+test('performance reader uses its Dubai reporting day and shared cleanup with diagnostic notes', async () => {
+  const raw = (Date: unknown, branch = 'Al Wasl') => ({ data: { Date, 'Clinic / Branch': branch } });
+  const db = fixtureDb({ raw_lead_tracker: [raw('2026-10-12', 'TDC Al wasl 4 Jumeirah - Branch'), raw('2026-10-12', 'Al Wasl / Al Maher'),
+    raw('2026-10-12', 'Unknown'), raw('Date'), raw(null), raw('31/02/2026'), raw('2026-10-14'), raw('2026-10-13')] });
+  const brief = await readPerformanceBrief('2026-10-13', db, gbpFixture());
+  assert.equal(brief.yesterday.total.gross, 3); assert.equal(brief.mtd.total.gross, 3);
+  const total = (clinic: string) => brief.yesterday.rows.find((r) => r.clinic === clinic && r.group === 'Total')!.gross;
+  assert.equal(total('Al Wasl'), 1); assert.equal(total('Al Maher'), 1); assert.equal(total('Dr Tosun'), 0);
+  assert.match(brief.yesterday.notes.join(' '), /1 gross tracker rows have no recognised branch/);
+  assert.match(brief.yesterday.notes.join(' '), /1 header-echo rows, 1 no-date rows and 1 invalid-date rows excluded/);
+  assert.match(brief.yesterday.notes.join(' '), /1 future-dated rows after 2026-10-13 \(Dubai\)/);
+});

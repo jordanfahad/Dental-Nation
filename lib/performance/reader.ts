@@ -39,7 +39,7 @@ export async function readPerformanceBrief(today: string, db: AdminClient | null
     selectAll(() => db.from('practo_appointments_raw').select('appt_date,status,patient_name,data').gte('appt_date', month).lte('appt_date', yesterday), 'appt_key'),
   ]);
   if (historical.error) throw new Error('Smile Club evidence read failed');
-  const raw = parseGrossRows(gross.data as { data: Record<string, unknown> }[]);
+  const raw = parseGrossRows(gross.data as { data: Record<string, unknown> }[], today);
   const bb = bills.data as BillInput[];
   const signalRows = social.data as Signal[];
   // CompetitorAnalysis also stores dated public Instagram facts in config.

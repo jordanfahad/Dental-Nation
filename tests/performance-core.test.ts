@@ -2,7 +2,56 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { TAG_RULES } from '../config/growth-channels';
 import { leadTrackerChannel } from '../lib/growth/attribution';
-import { GROUPS, parseGrossRows, patientSplits, performanceChannel } from '../lib/performance/core';
+import { GROUPS, buildPeriod, parseGrossRows, patientSplits, performanceChannel } from '../lib/performance/core';
+import { growth } from './fixtures/dn015';
+
+test('performance recognises observed WEBSTE in either source field and leaves Growth unchanged', () => {
+  assert.equal(performanceChannel('WEBSTE', '', ''), 'website');
+  assert.equal(performanceChannel('', 'via Webste enquiry', ''), 'website');
+  assert.equal(performanceChannel('', '', 'WEBSTE'), null);
+  assert.equal(performanceChannel('WEBSTE', '', '', 'Patient referral'), 'patient-referral');
+  assert.equal(leadTrackerChannel('WEBSTE', '', ''), 'whatsapp');
+  assert.equal(leadTrackerChannel('', 'WEBSTE', ''), 'whatsapp');
+});
+
+test('gross parsing uses only exact clinic labels and discloses headers, absent, invalid and future dates', () => {
+  const row = (Date: unknown, clinic: unknown = 'Al Wasl', tab = '') => ({ data: { Date, 'Clinic / Branch': clinic, _source_tab: tab } });
+  const source = [row('2026-10-12', 'TDC Al wasl 4 Jumeirah - Branch', 'TDC Campaign Leads'), row('2026-10-12', 'AMC BRANCH', 'Al Wasl'),
+    row('2026-10-12', 'Tosun Clinic', 'Al Wasl'), row('2026-10-12', null, 'TDC Campaign Leads'), row('Date'),
+    row('2026-10-12', 'Clinic / Branch'), row(null), row('31/02/2026'), row('2027-07-25')];
+  const before = structuredClone(source);
+  const parsed = parseGrossRows(source, '2026-10-13');
+  assert.deepEqual(source, before);
+  assert.deepEqual(parsed.rows.map((r) => r.clinic), ['dental-nation', 'al-maher', 'dr-tosun', null, 'dental-nation']);
+  assert.equal(parsed.rows.at(-1)?.date, '2027-07-25');
+  assert.equal(parsed.undated, 2); assert.equal(parsed.noDate, 1); assert.equal(parsed.invalidDate, 1);
+  assert.equal(parsed.headerEchoRows, 2); assert.equal(parsed.futureDated, 1);
+  const reports = { all: growth(), wasl: growth(), tosun: growth() };
+  assert.equal(buildPeriod('2026-10-01', '2027-12-31', reports, parsed, []).total.gross, 4);
+  assert.equal(buildPeriod('2027-07-25', '2027-07-25', reports, parsed, []).total.gross, 0);
+});
+
+test('TDC reassignment raises Al Wasl gross for last 30 days and MTD while preserving group and Growth totals', () => {
+  // Synthetic dates only. The supplied evidence does not give the live last-30-day distribution.
+  const rows = [
+    ...Array.from({ length: 50 }, () => ['2026-09-01', 'TDC Al wasl 4 Jumeirah - Branch']),
+    ...Array.from({ length: 12 }, () => ['2026-09-20', 'TDC Al wasl 4 Jumeirah - Branch']),
+    ...Array.from({ length: 13 }, () => ['2026-10-12', 'TDC Al wasl 4 Jumeirah - Branch']),
+    ['2026-09-20', 'Al Wasl'], ['2026-10-12', 'Al Wasl'],
+  ].map(([Date, branch]) => ({ data: { Date, 'Clinic / Branch': branch } }));
+  const after = parseGrossRows(rows, '2026-10-13');
+  const before = { ...after, rows: after.rows.map((r, index) => index < 75 ? { ...r, clinic: null } : r) };
+  const reports = { all: growth(), wasl: growth(), tosun: growth() };
+  for (const [from, expectedBefore, expectedAfter] of [['2026-09-13', 2, 27], ['2026-10-01', 1, 14]] as const) {
+    const oldPeriod = buildPeriod(from, '2026-10-12', reports, before, []);
+    const newPeriod = buildPeriod(from, '2026-10-12', reports, after, []);
+    const total = (p: typeof newPeriod) => p.rows.find((r) => r.clinic === 'Al Wasl' && r.group === 'Total')!;
+    assert.equal(total(oldPeriod).gross, expectedBefore); assert.equal(total(newPeriod).gross, expectedAfter);
+    assert.deepEqual({ ...total(oldPeriod), gross: null }, { ...total(newPeriod), gross: null });
+    assert.deepEqual(oldPeriod.total, newPeriod.total);
+    assert.deepEqual(oldPeriod.patients, newPeriod.patients);
+  }
+});
 
 test('performance gross parser leaves Paid / Google unclassified and preserves explicit paid, walk-in and referral groups', () => {
   const rows = [

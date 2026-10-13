@@ -19,6 +19,15 @@ test('Akbar email renders Unclassified gross, source-labelled patient counts and
     assert.equal(wasl.filter((r) => r.group !== 'Total').reduce((n, r) => n + (r[field] ?? 0), 0), wasl.at(-1)![field]);
   }
   assert.match(mail.html, /<tr><td[^>]*>Al Wasl<\/td><td[^>]*>Unclassified<\/td><td[^>]*>65<\/td>/);
+  for (const period of [report.yesterday, report.mtd]) {
+    const rows = period.rows.filter((r) => r.group === 'Unclassified');
+    assert.equal(rows.length, 4);
+    for (const row of rows) {
+      assert.equal(typeof row.gross, 'number');
+      assert.deepEqual([row.net, row.bookings, row.shows, row.billed, row.revenue], [null, null, null, null, null]);
+    }
+  }
+  assert.equal((mail.html.match(/<td[^>]*>Unclassified<\/td><td[^>]*>\d+<\/td>(<td[^>]*>Unavailable<\/td>){5}/g) ?? []).length, 8);
   assert.match(mail.html, /Billed patients \(Growth\)/);
   assert.match(mail.html, /Patients by billing file/);
   assert.match(mail.html, /Group-level gross and net are not directly comparable because classification sources differ\./);
@@ -88,10 +97,10 @@ test('alert caps preserve Luvi shoot-only and give Akbar and Shadi exactly one p
   assert.equal(ALERT_CAP.find((r) => r.who === 'Fahad')?.max, 4);
 });
 
-test('gross rows retain duplicates and ambiguous branches are not guessed', () => {
+test('gross rows retain duplicates and tab-only branches are not guessed', () => {
   const row = { data: { Date: '11/10/2026', '_source_tab': 'TDC Campaign Leads', 'Inquiry Platform': 'Google' } };
   const raw = parseGrossRows([row, row, { data: { Date: '2026-10-11', 'Clinic / Branch': 'Unknown' } }, { data: { Date: '31/02/2026' } }]);
-  assert.equal(raw.rows.length, 3); assert.equal(raw.undated, 1); assert.equal(raw.rows[0].clinic, 'dr-tosun'); assert.equal(raw.rows[2].clinic, null);
+  assert.equal(raw.rows.length, 3); assert.equal(raw.undated, 1); assert.equal(raw.rows[0].clinic, null); assert.equal(raw.rows[1].clinic, null); assert.equal(raw.rows[2].clinic, null);
   assert.equal(groupOf('affiliate'), 'Paid digital'); assert.equal(groupOf('partnership'), 'Referral'); assert.equal(groupOf('direct-walkin'), 'Direct & walk-in');
 });
 
