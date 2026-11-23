@@ -86,7 +86,7 @@ export function buildSnapshotDaily(data: Snapshot, today: string, opts: { previe
     body,
     landing: { href: PROJECTS_URL, label: 'Open the projects page' },
     sources: 'Sources: the lead tracker, Practo, the Al Maher daily report, Google Ads, Meta, Google Business Profile and the execution plan task list. The same figures as the other 09:00 reports.',
-    recipients: opts.recipients ?? 'To Ms Shadi; copied to Fahad.',
+    recipients: opts.recipients ?? 'To Ms Shadi and Dr Luvi; copied to Fahad.',
     preview: opts.preview,
   }));
 }

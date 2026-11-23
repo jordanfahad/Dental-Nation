@@ -76,7 +76,7 @@ export const DAILY_ALERTS: readonly DailyAlert[] = [
   { kind: 'am:akbar-perf', label: 'Daily and month to date performance', to: ['akbar'], cc: ['fahad'], read: readPerformanceDaily, build: buildPerformanceDaily },
   { kind: 'am:clinic-activation', label: 'Clinic Activation daily', to: ['akbar', 'luvi'], cc: ['fahad'], read: readActivationDaily, build: buildActivationDaily, liveFrom: CLINIC_ACTIVATION_LIVE_FROM },
   // Ms Shadi (12 Nov 2026): this snapshot and the Smile Club email only; she is off the other report emails.
-  { kind: 'am:snapshot', label: 'Daily snapshot (all projects)', to: ['shadi'], cc: ['fahad'], read: readSnapshotDaily, build: buildSnapshotDaily, liveFrom: SNAPSHOT_LIVE_FROM },
+  { kind: 'am:snapshot', label: 'Daily snapshot (all projects)', to: ['shadi', 'luvi'], cc: ['fahad'], read: readSnapshotDaily, build: buildSnapshotDaily, liveFrom: SNAPSHOT_LIVE_FROM }, // Dr Luvi added 23 Nov 2026 (Ms Shadi),
 ];
 
 /** Weekly emails, sent by the same 09:00 run on their weekday only. */

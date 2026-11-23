@@ -62,7 +62,7 @@ test('registry: six kinds in order (four live from LIVE_FROM, Clinic Activation 
     'am:gbp-daily': { to: ['akbar', 'luvi'], cc: ['fahad'] },
     'am:akbar-perf': { to: ['akbar'], cc: ['fahad'] },
     'am:clinic-activation': { to: ['akbar', 'luvi'], cc: ['fahad'] },
-    'am:snapshot': { to: ['shadi'], cc: ['fahad'] },
+    'am:snapshot': { to: ['shadi', 'luvi'], cc: ['fahad'] },
   });
   // Ms Shadi (12 Nov 2026): only the Smile Club daily and the daily snapshot, and no weekly email.
   assert.deepEqual([...DAILY_ALERTS, ...WEEKLY_ALERTS].filter((a) => [...a.to, ...a.cc].includes('shadi')).map((a) => a.kind), ['am:sc-daily', 'am:snapshot']);
@@ -74,7 +74,7 @@ test('registry: six kinds in order (four live from LIVE_FROM, Clinic Activation 
     'To Mr Akbar and Dr Luvi; copied to Fahad.',
     'To Mr Akbar; copied to Fahad.',
     'To Mr Akbar and Dr Luvi; copied to Fahad.',
-    'To Ms Shadi; copied to Fahad.',
+    'To Ms Shadi and Dr Luvi; copied to Fahad.',
   ]);
   for (const a of DAILY_ALERTS) {
     assert.equal(typeof a.read, 'function'); assert.equal(typeof a.build, 'function');
@@ -134,14 +134,14 @@ test('live send only 09:00 to 10:59 Dubai, from LIVE_FROM, to the approved recip
   }
   for (const utc of [SNAPSHOT_DAY_0900, '2026-11-13T06:59:59Z', '2026-12-01T05:15:00Z']) {
     const x = fixture(); await deliverDailyAlerts(at(utc), x.deps);
-    assert.deepEqual(x.sent.map((m) => m.to), [addr('gautam', 'luvi', 'shadi', 'mj'), addr('luvi', 'mj'), addr('akbar', 'luvi'), addr('akbar'), addr('akbar', 'luvi'), addr('shadi')], utc);
+    assert.deepEqual(x.sent.map((m) => m.to), [addr('gautam', 'luvi', 'shadi', 'mj'), addr('luvi', 'mj'), addr('akbar', 'luvi'), addr('akbar'), addr('akbar', 'luvi'), addr('shadi', 'luvi')], utc);
     assert.ok(x.sent.every((m) => m.cc.join() === addr('fahad').join()));
     assert.ok(x.sent.every((m) => !m.subject.startsWith('[Preview]')));
     assert.deepEqual(x.logs.map((l) => [l.kind, l.ok, l.note]), DAILY_ALERT_KINDS.map((k) => [k, true, 'Sent']));
-    assert.deepEqual(x.logs[5].recipients, addr('shadi', 'fahad'));
+    assert.deepEqual(x.logs[5].recipients, addr('shadi', 'luvi', 'fahad'));
     assert.ok(x.claims.has(`am:snapshot:${dubaiDay(at(utc))}`));
     assert.ok(x.rendered.every((r) => r.today === dubaiDay(at(utc)) && r.preview === undefined));
-    assert.equal(x.rendered[5].recipients, 'To Ms Shadi; copied to Fahad.');
+    assert.equal(x.rendered[5].recipients, 'To Ms Shadi and Dr Luvi; copied to Fahad.');
     assert.match(x.sent[5].subject, /^Daily snapshot \(all projects\) · /);
   }
   // One person may receive several of these emails: no cross-kind cap.
@@ -254,7 +254,7 @@ test('preview goes to Fahad only, any time, before LIVE_FROM, and is consumed on
     'Preview for Fahad: on Sun 25 Oct at 09:00 this goes to Mr Akbar and Dr Luvi, copied to Fahad.',
     'Preview for Fahad: on Sun 25 Oct at 09:00 this goes to Mr Akbar, copied to Fahad.',
     'Preview for Fahad: on Sat 31 Oct at 09:00 this goes to Mr Akbar and Dr Luvi, copied to Fahad.',
-    'Preview for Fahad: on Fri 13 Nov at 09:00 this goes to Ms Shadi, copied to Fahad.',
+    'Preview for Fahad: on Fri 13 Nov at 09:00 this goes to Ms Shadi and Dr Luvi, copied to Fahad.',
   ]);
   assert.ok(x.rendered.every((r) => r.today === '2026-10-24'));
   assert.ok(x.sent[0].html.includes('Preview for Fahad'));
@@ -275,8 +275,8 @@ test('preview on a live day goes to Fahad only while the live emails go to their
   assert.ok(!live.some((m) => m.subject.startsWith('Daily snapshot')));
   // On and after its first day, the preview names the next send day like the others.
   const snap = DAILY_ALERTS.find((a) => a.kind === 'am:snapshot')!;
-  assert.equal(previewNote(snap, '2026-11-12'), 'Preview for Fahad: on Fri 13 Nov at 09:00 this goes to Ms Shadi, copied to Fahad.');
-  assert.equal(previewNote(snap, '2026-11-14'), 'Preview for Fahad: on Sat 14 Nov at 09:00 this goes to Ms Shadi, copied to Fahad.');
+  assert.equal(previewNote(snap, '2026-11-12'), 'Preview for Fahad: on Fri 13 Nov at 09:00 this goes to Ms Shadi and Dr Luvi, copied to Fahad.');
+  assert.equal(previewNote(snap, '2026-11-14'), 'Preview for Fahad: on Sat 14 Nov at 09:00 this goes to Ms Shadi and Dr Luvi, copied to Fahad.');
   assert.ok(previews.every((m) => m.to.join() === 'fahad@example.invalid' && m.cc.length === 0));
   assert.match(x.rendered[0].preview!, /^Preview for Fahad: on Mon 26 Oct at 09:00/);
   assert.equal(nextSendDay('2026-10-24', 23), '2026-10-25');

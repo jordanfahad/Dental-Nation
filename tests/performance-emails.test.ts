@@ -97,7 +97,7 @@ test('cap table describes the six daily emails: Mr Akbar included (with Clinic A
   assert.match(shadi.morning, /Smile Club/);
   assert.match(shadi.morning, /snapshot/i);
   assert.doesNotMatch(shadi.morning, /DN Ortho|GBP|performance|Clinic Activation/);
-  assert.deepEqual(ALERT_CAP.find((r) => r.who === 'Dr Luvi'), { who: 'Dr Luvi', morning: 'Smile Club, DN Ortho, GBP daily and Clinic Activation', evening: 'Shoot schedule (copied), evenings before a shoot', max: 5 });
+  assert.deepEqual(ALERT_CAP.find((r) => r.who === 'Dr Luvi'), { who: 'Dr Luvi', morning: 'Smile Club, DN Ortho, GBP daily, Clinic Activation and the daily snapshot', evening: 'Shoot schedule (copied), evenings before a shoot', max: 6 });
   assert.equal(ALERT_CAP.find((r) => r.who === 'Gautam')?.morning, 'Smile Club daily');
   assert.equal(ALERT_CAP.find((r) => r.who === 'MJ')?.max, 3);
   // Fahad is copied on all six daily emails, plus his briefing and one evening email.
