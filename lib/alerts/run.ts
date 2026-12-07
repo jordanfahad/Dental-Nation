@@ -5,6 +5,7 @@ import { getSupabaseAdmin } from '@/lib/supabase/server';
 import { emailOf, loadStoredEmails } from '@/lib/smileclub/alerts';
 import { ALL_ALERTS, PREVIEW_KEY } from './registry';
 import { deliverDailyAlerts } from './delivery';
+import { applyOverrides, isPerson, loadRecipientOverrides } from './recipients';
 
 /**
  * Production wiring for the daily 09:00 alert emails (rules in ./delivery.ts).
@@ -18,15 +19,17 @@ export async function runDailyAlerts(now = new Date()): Promise<string[]> {
   const addressesOk = await loadStoredEmails(db).catch(() => false);
   // One read per email per run, shared by its preview and live copies.
   const reads = new Map<string, Promise<unknown>>();
+  // Lists edited by admins in the Users tab replace the defaults; unreadable = defaults.
+  const overrides = await loadRecipientOverrides(db).catch(() => []);
   return deliverDailyAlerts(now, {
-    alerts: ALL_ALERTS,
+    alerts: applyOverrides(ALL_ALERTS, overrides),
     paused: async () => {
       // Same rule as runSmileClubAlerts: a failed read counts as paused.
       const pause = await db.from('app_secrets').select('value').eq('key', 'alerts_paused').maybeSingle();
       return Boolean(pause.error) || String(pause.data?.value ?? '').trim().toLowerCase() === 'true';
     },
     configured: emailConfigured(),
-    address: (who) => (addressesOk ? emailOf(who) : null),
+    address: (who) => (!isPerson(who) ? who : addressesOk ? emailOf(who) : null),
     render: async (alert, today, opts) => {
       const key = `${alert.kind}|${today}`;
       let data = reads.get(key);

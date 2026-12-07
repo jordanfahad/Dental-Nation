@@ -5,17 +5,14 @@ import { AUTH_COOKIE, verifySession, type Role } from '@/lib/auth/session';
 import { getUserById } from '@/lib/auth/users';
 
 /**
- * The current request's role, read from the signed cookie (server components,
- * actions, route handlers). When the gate is unconfigured (no password/secret)
+ * The current request's role (server components, actions, route handlers):
+ * the signed cookie, or for a named user their live directory role. When the gate is unconfigured (no password/secret)
  * the app is open for the scaffold, so we treat that as full `admin`.
  */
 export async function currentRole(): Promise<Role | null> {
-  const secret = process.env.AUTH_SESSION_SECRET;
-  const password = process.env.DASHBOARD_PASSWORD;
-  if (!secret || !password) return 'admin'; // gate disabled → full access
-  const token = (await cookies()).get(AUTH_COOKIE)?.value;
-  const session = await verifySession(token, secret);
-  return session?.role ?? null;
+  // Live: a named user's role comes from the dashboard_users directory, so an
+  // admin's change (e.g. making someone an admin) applies without a re-login.
+  return (await currentUser())?.role ?? null;
 }
 
 export interface CurrentUser {

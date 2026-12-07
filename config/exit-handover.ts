@@ -23,7 +23,7 @@ export const EXIT_HANDOVER = {
     author: 'Fahad Siddiqui, Head of Digital Marketing',
     audience: 'For Mr Akbar, Ms Shadi, Dr Luvi and Gautam',
     lastDay: P('Around 22 December 2026 (two months from the 22 October resignation)'),
-    asOf: '19 November 2026',
+    asOf: '7 December 2026',
     summary:
       'Everything I run, where it lives, who should own it after I leave, and what is still open. The dashboard and the 9am emails run on their own; the people-dependent parts are the task tracker updates, the Smile Club membership read, the ad accounts and the decisions listed under open items.',
   },
@@ -49,8 +49,8 @@ export const EXIT_HANDOVER = {
     },
     {
       title: '9am emails (Dubai time)',
-      body: 'Sent from the alerts mailbox, one email per report, each linking to its page on reports.dentalnation.com. Recipients are listed in the next section. To add or remove a person, the recipient list in the dashboard code (lib/alerts/registry.ts) is changed and redeployed: a five-minute change for whoever maintains the code.',
-      owner: P('Code maintenance after I leave: Zavis (Syed) or a developer named by Mr Akbar'),
+      body: 'Sent from the alerts mailbox, one email per report, each linking to its page on reports.dentalnation.com. Recipients are listed in the next section. To add or remove a person, an admin opens the Users tab on the detailed dashboard and edits Email recipients; the change applies from the next 9am send. No code change is needed.',
+      owner: V('Mr Akbar, Ms Shadi and Gautam (dashboard admins)'),
     },
     {
       title: 'Zavis ad-lead alert',
@@ -75,7 +75,7 @@ export const EXIT_HANDOVER = {
     { report: 'Daily and month to date performance', to: 'Mr Akbar', when: 'Daily, 9am' },
   ],
   emailsNote:
-    'All of these copy me today, and the preview copies come to me. On my last day my copy and the previews need to move to my successor (or be dropped), otherwise they go to a mailbox nobody reads. I will make that change before I leave once the name is agreed.',
+    'All of these copy me today. Mr Akbar, Ms Shadi and Gautam can change any recipient list themselves from the Users tab (Email recipients). On my last day I will remove myself from the lists, or move my copy to my successor once the name is agreed.',
 
   /** Work that needs a person, and who should own it. */
   ownership: [
@@ -141,7 +141,7 @@ export const EXIT_HANDOVER = {
 
   /** WHO HOLDS ACCESS, never what the secret is. */
   accessMap: [
-    { system: 'Dashboard (reports.dentalnation.com)', holders: V('Mr Akbar manages the passwords; Dr Luvi and Gautam have their own logins') },
+    { system: 'Dashboard (reports.dentalnation.com)', holders: V('Admins: Mr Akbar, Ms Shadi and Gautam. They manage logins and access, edit recipients and make changes from the Users tab. Dr Luvi and the team have their own logins') },
     { system: 'Alerts mailbox (sends the 9am emails)', holders: V('Already on the Dental Nation server: no handover needed') },
     { system: 'Meta Business Manager', holders: V('Zavis (Syed), Gautam, Dr Luvi') },
     { system: 'Google Ads (both accounts)', holders: V('Zavis (Syed), Gautam, Dr Luvi') },

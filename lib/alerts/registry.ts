@@ -13,7 +13,8 @@
  * briefing cap in lib/smileclub/alerts.ts.
  */
 import type { AdminClient } from '@/lib/supabase/server';
-import { NAME, type Who } from '@/lib/smileclub/alerts';
+import type { Who } from '@/lib/smileclub/alerts';
+import { recipientName, type Recipient } from './recipients';
 import { addDaysIso } from './links';
 import { dayLabel } from './shell';
 import { buildSmileClubDaily, readSmileClubDaily } from './smileclubDaily';
@@ -33,8 +34,9 @@ export interface AlertEmail { subject: string; html: string }
 export interface DailyAlert<D = unknown> {
   kind: DailyAlertKind;
   label: string;
-  to: readonly Who[];
-  cc: readonly Who[];
+  /** Defaults; an admin can replace them from the Users tab (lib/alerts/recipients.ts). */
+  to: readonly Recipient[];
+  cc: readonly Recipient[];
   read(db: AdminClient, today: string): Promise<D>;
   build(data: D, today: string, opts?: BuildOpts): AlertEmail;
   /**
@@ -104,8 +106,8 @@ export function sendsLiveOn(a: Pick<DailyAlert, 'liveFrom' | 'weekday'>, day: st
 export const DAILY_ALERT_KINDS: readonly DailyAlertKind[] = DAILY_ALERTS.map((a) => a.kind);
 
 /** "Gautam, Dr Luvi, Ms Shadi and MJ". */
-export function namesOf(who: readonly Who[]): string {
-  const names = who.map((w) => NAME[w]);
+export function namesOf(who: readonly Recipient[]): string {
+  const names = who.map(recipientName);
   return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 

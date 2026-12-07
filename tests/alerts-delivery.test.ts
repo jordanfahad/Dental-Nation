@@ -390,7 +390,7 @@ test('synthetic alerts list: the order and failures of any registry are honoured
 
 test('a comma-separated stored address sends to every listed inbox', () => {
   // Synthetic addresses only: real personal inboxes live in lane_e.app_secrets, never in this public repo.
-  const address = (w: Who) => (w === 'akbar' ? 'work@example.invalid, personal@example.invalid' : `${w}@example.invalid`);
+  const address = (w: string) => (w === 'akbar' ? 'work@example.invalid, personal@example.invalid' : `${w}@example.invalid`);
   const r = resolveRecipients({ to: ['akbar', 'shadi'], cc: ['fahad'] }, address);
   assert.deepEqual(r, {
     to: ['work@example.invalid', 'personal@example.invalid', 'shadi@example.invalid'],

@@ -30,6 +30,7 @@ import { BoardReport } from '@/components/sections/report/BoardReport';
 import { DigitalReport } from '@/components/sections/digital/DigitalReport';
 import { GroupRevenue } from '@/components/sections/clinics/GroupRevenue';
 import { UserManagement } from '@/components/sections/users/UserManagement';
+import { EmailRecipients } from '@/components/sections/users/EmailRecipients';
 import { OpsReport } from '@/components/sections/opsreport/OpsReport';
 import { MarketingPerformance } from '@/components/sections/opsreport/MarketingPerformance';
 import { GbpPlan } from '@/components/sections/opsreport/GbpPlan';
@@ -227,7 +228,12 @@ export default async function DashboardPage({
           </>
         ) : null}
         {tab === 'status' && isAdmin ? <StatusReport /> : null}
-        {tab === 'users' && isAdmin ? <UserManagement /> : null}
+        {tab === 'users' && isAdmin ? (
+          <div className="flex flex-col gap-5">
+            <UserManagement />
+            <EmailRecipients />
+          </div>
+        ) : null}
       </Suspense>
 
       <BackFrom />

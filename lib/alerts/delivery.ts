@@ -14,7 +14,8 @@
  *    or is uncertain: at most one email per kind per day, no automatic retry.
  *  - One failing email never stops the others.
  */
-import { LIVE_FROM, PREVIEW_TO, SEND_HOURS, nextSendDay, previewNote, recipientsLine, sendsLiveOn, type AlertEmail, type BuildOpts, type DailyAlert, type Who } from './registry';
+import { LIVE_FROM, PREVIEW_TO, SEND_HOURS, nextSendDay, previewNote, recipientsLine, sendsLiveOn, type AlertEmail, type BuildOpts, type DailyAlert } from './registry';
+import type { Recipient } from './recipients';
 
 export interface Mail { to: string[]; cc: string[]; subject: string; html: string }
 
@@ -24,7 +25,8 @@ export interface DailyAlertDeps {
   paused: () => Promise<boolean>;
   /** An email transport is configured. */
   configured: boolean;
-  address: (who: Who) => string | null | undefined;
+  /** Addresses for a person key or a literal email address. */
+  address: (who: Recipient) => string | null | undefined;
   /** Reads and builds one email. */
   render: (alert: DailyAlert, today: string, opts: BuildOpts) => Promise<AlertEmail>;
   /** Atomically deletes the preview request; true only when this call deleted a row. */
@@ -47,7 +49,7 @@ export const liveWindow = (now: Date) => dubaiDay(now) >= LIVE_FROM && (SEND_HOU
 export function resolveRecipients(alert: Pick<DailyAlert, 'to' | 'cc'>, address: DailyAlertDeps['address']): { to: string[]; cc: string[] } | null {
   // A person's stored address may be a comma-separated list (e.g. a work and a
   // personal inbox, Mr Akbar from 7 Nov 2026); every listed address receives.
-  const pick = (who: readonly Who[]) => who.map((w) => (address(w) ?? '').split(',').map((a) => a.trim()).filter(Boolean));
+  const pick = (who: readonly Recipient[]) => who.map((w) => (address(w) ?? '').split(',').map((a) => a.trim()).filter(Boolean));
   const toLists = pick(alert.to), ccLists = pick(alert.cc);
   if (!toLists.length || [...toLists, ...ccLists].some((l) => !l.length)) return null;
   const to = toLists.flat(), cc = ccLists.flat();
