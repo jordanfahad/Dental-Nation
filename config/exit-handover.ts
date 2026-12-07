@@ -49,7 +49,7 @@ export const EXIT_HANDOVER = {
     },
     {
       title: '9am emails (Dubai time)',
-      body: 'Sent from the alerts mailbox, one email per report, each linking to its page on reports.dentalnation.com. Recipients are listed in the next section. To add or remove a person, an admin opens the Users tab on the detailed dashboard and edits Email recipients; the change applies from the next 9am send. No code change is needed.',
+      body: 'Sent from the alerts mailbox, one email per report, each linking to its page on reports.dentalnation.com. Recipients are listed in the next section. To add or remove a person, an admin opens the Users tab on the detailed dashboard and edits Email recipients; the change applies from the next 9am send. No code change is needed. Step by step guide under How to, below.',
       owner: V('Mr Akbar, Ms Shadi and Gautam (dashboard admins)'),
     },
     {
@@ -149,6 +149,53 @@ export const EXIT_HANDOVER = {
     { system: 'Smile Club membership admin', holders: V('Gautam is already an admin') },
     { system: 'Inhouse Lead Tracker and GBP Plan sheets', holders: V('Shared Google Sheets: owners stay as they are; the dashboard reads them') },
   ],
+
+  /** Step by step guides for the dashboard admins (Mr Akbar, Ms Shadi, Gautam). */
+  howTo: [
+    {
+      title: 'Add or remove someone from a 9am email',
+      link: { label: 'Open the Users tab', href: '/?tab=users#email-recipients' },
+      steps: [
+        'Sign in to reports.dentalnation.com with your own password.',
+        'Open the Users tab (top menu, or the link here).',
+        'Scroll to Email recipients. Each report email shows who it goes to now (To and Cc).',
+        'Click Edit next to the email you want to change.',
+        'For each person, choose To, Cc or Not included.',
+        'To add someone not on the list, type their email address in "Other people in To" or "Other people in Cc". Separate several addresses with commas.',
+        'Click Save. The change applies from the next 9am send. The email shows who changed it and when.',
+        'To undo all changes on one email, click Edit, then Reset to original.',
+      ],
+    },
+    {
+      title: 'Give a new person a dashboard login',
+      link: { label: 'Open the Users tab', href: '/?tab=users' },
+      steps: [
+        'Open the Users tab and click + Add user.',
+        'Enter their name and a password. Share the password with them in person or by phone, never in a group chat.',
+        'Choose a base role: Admin (everything, including this Users tab), Viewer (sees all reports, cannot edit), Staff (only the tabs you tick) or Receptionist (Clinical Operations only).',
+        'For Staff and Viewer, tick the tabs they should see.',
+        'Leave Active ticked and click Create user. They can sign in straight away.',
+      ],
+    },
+    {
+      title: "Change someone's access or password, or remove them",
+      link: { label: 'Open the Users tab', href: '/?tab=users' },
+      steps: [
+        'Open the Users tab and click Edit next to the person.',
+        'Change their base role or the ticked tabs. This applies immediately, with no need to sign in again.',
+        'To set a new password, type it in Password and save. Leave it blank to keep the current one.',
+        'To stop someone signing in, untick Active and save (the account stays and can be switched back on). Delete removes the account completely.',
+      ],
+    },
+    {
+      title: 'If something looks wrong',
+      steps: [
+        'Emails not arriving: check the Users tab, Email recipients, for the right names, and ask the person to check their junk folder.',
+        'Someone cannot see a tab: open their user in the Users tab and tick that tab.',
+        'A figure looks wrong: the dashboard reads the shared Google Sheets every 15 minutes, so check the sheet row first (dates, source and phone number filled in).',
+      ],
+    },
+  ] as { title: string; steps: string[]; link?: { label: string; href: string } }[],
 
   /** My plan for the remaining weeks. */
   plan: [

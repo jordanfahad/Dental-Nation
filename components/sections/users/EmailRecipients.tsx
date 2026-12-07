@@ -30,6 +30,7 @@ export async function EmailRecipients() {
   const people = PEOPLE.map((p) => ({ key: p, name: recipientName(p) }));
 
   return (
+    <div id="email-recipients" className="scroll-mt-4">
     <Card>
       <SectionHeader eyebrow="Admin" title="Email recipients" right={<span className="text-[11px] text-ink-faint">{rows.length} report emails</span>} />
       <div className="px-5 pb-5 pt-4">
@@ -39,5 +40,6 @@ export async function EmailRecipients() {
         <RecipientsClient rows={rows} people={people} />
       </div>
     </Card>
+    </div>
   );
 }

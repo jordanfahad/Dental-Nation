@@ -14,5 +14,6 @@ test('exit handover: no credentials, no contact details, no dashes', () => {
 
 test('exit handover: links are internal pages; pending items are counted', () => {
   for (const l of EXIT_HANDOVER.links) assert.match(l.href, /^\//, l.label);
+  for (const g of EXIT_HANDOVER.howTo) if (g.link) assert.match(g.link.href, /^\//, g.title);
   assert.ok(exitPendingCount() > 0);
 });

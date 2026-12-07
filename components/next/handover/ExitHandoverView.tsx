@@ -59,7 +59,7 @@ export function ExitHandoverView() {
       </header>
 
       <nav className="mt-4 flex flex-wrap gap-2 text-xs" aria-label="Handover sections">
-        {[['links', 'Where to look'], ['automation', 'What runs by itself'], ['emails', '9am emails'], ['ownership', 'Who owns what'], ['open', 'Open items'], ['access', 'Access'], ['plan', 'Until my last day']].map(([id, l]) => (
+        {[['links', 'Where to look'], ['automation', 'What runs by itself'], ['emails', '9am emails'], ['ownership', 'Who owns what'], ['open', 'Open items'], ['access', 'Access'], ['howto', 'How to'], ['plan', 'Until my last day']].map(([id, l]) => (
           <a key={id} href={`#${id}`} className="rounded-full border border-dn-line bg-white px-3 py-1 font-semibold text-dn-navy no-underline">{l}</a>
         ))}
       </nav>
@@ -114,7 +114,22 @@ export function ExitHandoverView() {
         </div>
       </Section>
 
-      <Section id="plan" n={7} label="Until my last day" title="What I will finish before I go">
+      <Section id="howto" n={7} label="How to" title="Step by step guides for the dashboard admins">
+        <p className="m-0 mb-3 text-[12.5px] text-dn-ink">For Mr Akbar, Ms Shadi and Gautam. Everything here is done on the dashboard itself; no code change and no developer needed.</p>
+        <div className="grid gap-3 md:grid-cols-2">
+          {H.howTo.map((g) => (
+            <div key={g.title} className="rounded-md border border-dn-line bg-[#fbfaf7] p-3">
+              <p className="m-0 text-[13.5px] font-bold text-dn-navy">{g.title}</p>
+              <ol className="m-0 mt-2 space-y-1 pl-5 text-[12.5px] leading-relaxed text-dn-ink">
+                {g.steps.map((st) => <li key={st}>{st}</li>)}
+              </ol>
+              {g.link ? <a href={g.link.href} className="mt-2 inline-block text-[12.5px] font-semibold text-dn-navy underline">{g.link.label}</a> : null}
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="plan" n={8} label="Until my last day" title="What I will finish before I go">
         <ol className="m-0 space-y-1.5 pl-5 text-[12.5px] text-dn-ink">
           {H.plan.map((p) => <li key={p}>{p}</li>)}
         </ol>
