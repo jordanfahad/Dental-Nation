@@ -45,7 +45,7 @@ export const EXIT_HANDOVER = {
     {
       title: 'Data sync every 15 minutes',
       body: 'Pulls the Google Sheets (Inhouse Lead Tracker, GBP Daily log, Revenue AMC daily reports, AMC Checklist, Social PR, website booking widget and others), Meta ads, Google Ads and Practo into the dashboard database. No action needed while the sheets keep their column names and stay shared with the dashboard service account.',
-      owner: V('Runs automatically on Vercel'),
+      owner: V('Runs automatically on the Dental Nation server'),
     },
     {
       title: '9am emails (Dubai time)',
@@ -142,12 +142,11 @@ export const EXIT_HANDOVER = {
   /** WHO HOLDS ACCESS, never what the secret is. */
   accessMap: [
     { system: 'Dashboard (reports.dentalnation.com)', holders: V('Mr Akbar manages the passwords; Dr Luvi and Gautam have their own logins') },
-    { system: 'Dashboard code, hosting and database (GitHub, Vercel, Supabase)', holders: P('Held under my account today: to transfer to a Dental Nation owner named by Mr Akbar') },
-    { system: 'Alerts mailbox (sends the 9am emails)', holders: P('Dental Nation Microsoft 365 admin') },
+    { system: 'Alerts mailbox (sends the 9am emails)', holders: V('Already on the Dental Nation server: no handover needed') },
     { system: 'Meta Business Manager', holders: V('Zavis (Syed), Gautam, Dr Luvi') },
     { system: 'Google Ads (both accounts)', holders: V('Zavis (Syed), Gautam, Dr Luvi') },
-    { system: 'Google Business Profiles (three clinics)', holders: P('To confirm with Mr Akbar') },
-    { system: 'Smile Club membership admin', holders: P('To confirm: Gautam and the site builder') },
+    { system: 'Google Business Profiles (three clinics)', holders: V('Gautam is already the owner: no action needed') },
+    { system: 'Smile Club membership admin', holders: V('Gautam is already an admin') },
     { system: 'Inhouse Lead Tracker and GBP Plan sheets', holders: V('Shared Google Sheets: owners stay as they are; the dashboard reads them') },
   ],
 
@@ -156,7 +155,6 @@ export const EXIT_HANDOVER = {
     'Agree the owners above with Mr Akbar and Ms Shadi, and update this page.',
     'Walk Dr Luvi and Gautam through the project pages and the task tracker (30 minutes).',
     'Get the second Google Ads account connected to the dashboard.',
-    'Transfer ownership of the dashboard code, hosting and database to the named Dental Nation owner.',
     'On my last day: move my email copies and the previews to my successor, and stop my daily update.',
   ],
 } as const;
