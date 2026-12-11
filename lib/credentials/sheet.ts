@@ -1,7 +1,7 @@
 import 'server-only';
 import { getSheetsClient, isGoogleConfigured } from '@/lib/sync/google-auth';
 import type { AdminClient } from '@/lib/supabase/server';
-import { detectColumns, rowKey } from './columns';
+import { detectHeader, rowKey } from './columns';
 
 /**
  * Live reads of the Dental Nation credentials Google Sheet (shared read-only
@@ -11,7 +11,7 @@ import { detectColumns, rowKey } from './columns';
  */
 export const SHEET_KEY = 'credentials_sheet_id';
 
-export interface CredentialRow { key: string; label: string; username: string; password: string; url: string; notes: string }
+export interface CredentialRow { key: string; label: string; fields: { name: string; value: string }[] }
 
 async function sheetId(db: AdminClient): Promise<string | null> {
   const { data } = await db.from('app_secrets').select('value').eq('key', SHEET_KEY).maybeSingle();
@@ -31,15 +31,14 @@ export async function readCredentials(db: AdminClient): Promise<{ rows: Credenti
     if (!title) return { error: 'The credentials sheet has no tabs.' };
     const res = await sheets.spreadsheets.values.get({ spreadsheetId: id, range: `'${title.replace(/'/g, "''")}'!A1:Z1000`, majorDimension: 'ROWS' });
     const values = (res.data.values ?? []).map((r) => r.map((c) => String(c ?? '').trim()));
-    // The header is the first row that has a password column (allows a title row above it).
-    const hi = values.findIndex((r) => detectColumns(r) != null);
-    if (hi < 0) return { error: 'No password column found in the sheet header.' };
-    const cols = detectColumns(values[hi])!;
-    const at = (r: string[], i: number | null) => (i == null ? '' : r[i] ?? '');
+    const hi = values.findIndex((r) => detectHeader(r) != null);
+    if (hi < 0) return { error: 'No header row with a Password column found in the sheet.' };
+    const head = detectHeader(values[hi])!;
     const rows = values.slice(hi + 1).flatMap((r, i) => {
-      const label = at(r, cols.label);
-      if (!label || (!at(r, cols.password) && !at(r, cols.username))) return [];
-      return [{ key: rowKey(hi + 2 + i, label), label, username: at(r, cols.username), password: at(r, cols.password), url: at(r, cols.url), notes: at(r, cols.notes) }];
+      const label = r[head.label] ?? '';
+      const fields = head.columns.map((c) => ({ name: c.name, value: r[c.i] ?? '' })).filter((f) => f.value);
+      if (!label || !fields.length) return [];
+      return [{ key: rowKey(hi + 2 + i, label), label, fields }];
     });
     return { rows };
   } catch {

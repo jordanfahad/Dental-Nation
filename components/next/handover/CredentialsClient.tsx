@@ -3,8 +3,8 @@
 import { useEffect, useState, useTransition } from 'react';
 import { requestCode, revealLogin } from '@/app/(app)/next/handover/credentials/actions';
 
-interface Login { username: string; password: string; url: string; notes: string }
-type State = { step: 'code'; requestId: string; sentTo: string } | { step: 'shown'; login: Login };
+type Field = { name: string; value: string };
+type State = { step: 'code'; requestId: string; sentTo: string } | { step: 'shown'; fields: Field[] };
 
 const HIDE_AFTER_S = 60;
 
@@ -35,7 +35,7 @@ function Row({ k, label }: { k: string; label: string }) {
   const open = () => state?.step === 'code' && start(async () => {
     setError(null);
     const r = await revealLogin(state.requestId, code);
-    if (r.ok) setState({ step: 'shown', login: r.login });
+    if (r.ok) setState({ step: 'shown', fields: r.fields });
     else setError(r.error);
   });
   const copy = (v: string) => navigator.clipboard?.writeText(v).catch(() => undefined);
@@ -76,15 +76,13 @@ function Row({ k, label }: { k: string; label: string }) {
       ) : null}
 
       {state?.step === 'shown' ? (
-        <dl className="m-0 mt-3 grid grid-cols-[110px_1fr] gap-x-3 gap-y-1.5 rounded-md bg-[#f4f7f5] p-3 text-[12.5px] text-dn-ink">
-          {([['Username', state.login.username], ['Password', state.login.password], ['Link', state.login.url], ['Notes', state.login.notes]] as const).filter(([, v]) => v).map(([n, v]) => (
-            <div key={n} className="contents">
-              <dt className="font-semibold text-[#4d5b5f]">{n}</dt>
+        <dl className="m-0 mt-3 grid grid-cols-[minmax(110px,max-content)_1fr] gap-x-3 gap-y-1.5 rounded-md bg-[#f4f7f5] p-3 text-[12.5px] text-dn-ink">
+          {state.fields.map((f, i) => (
+            <div key={i} className="contents">
+              <dt className="font-semibold text-[#4d5b5f]">{f.name}</dt>
               <dd className="m-0 flex min-w-0 items-center gap-2">
-                <span className="break-all font-mono">{v}</span>
-                {n === 'Username' || n === 'Password' ? (
-                  <button onClick={() => copy(v)} className="shrink-0 text-[11.5px] font-semibold text-dn-navy underline">Copy</button>
-                ) : null}
+                <span className="break-all font-mono">{f.value}</span>
+                <button onClick={() => copy(f.value)} className="shrink-0 text-[11.5px] font-semibold text-dn-navy underline">Copy</button>
               </dd>
             </div>
           ))}

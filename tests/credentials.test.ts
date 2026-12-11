@@ -1,13 +1,14 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { detectColumns, rowKey } from '../lib/credentials/columns';
+import { detectHeader, rowKey } from '../lib/credentials/columns';
 import { codeMatches, hashCode, newCode } from '../lib/credentials/code';
 
-test('credentials: header columns are recognised', () => {
-  assert.deepEqual(detectColumns(['Platform', 'Username / Email', 'Password', 'Link', 'Notes']), { label: 0, username: 1, password: 2, url: 3, notes: 4 });
-  assert.deepEqual(detectColumns(['Account', 'Login', 'Pwd']), { label: 0, username: 1, password: 2, url: null, notes: null });
-  assert.deepEqual(detectColumns(['Website', 'Username', 'Password']), { label: 0, username: 1, password: 2, url: null, notes: null });
-  assert.equal(detectColumns(['Dental Nation logins']), null, 'a title row is not a header');
+test('credentials: every column shows under its own heading', () => {
+  const head = ['Platform', 'Account / Email / Number', 'Username', 'Password', 'Status', 'Note - Yasamin Access', 'New password'];
+  assert.deepEqual(detectHeader(head), { label: 0, columns: head.slice(1).map((name, j) => ({ i: j + 1, name })) });
+  assert.equal(detectHeader(['Digital Platform Credentials Tracker']), null, 'title row');
+  assert.equal(detectHeader(['TikTok', 'x', 'y', 'z', 'Active', 'Pasword Changed']), null, 'data row');
+  assert.equal(detectHeader(['', 'Website', 'Login', 'Password'])!.label, 1);
   assert.equal(rowKey(5, ' Meta Business '), '5:meta business');
 });
 

@@ -57,7 +57,7 @@ export async function requestCode(key: string): Promise<{ ok: true; requestId: s
   return { ok: true, requestId: id, sentTo: viewer.silent ? 'your inbox' : recipients.map((w) => NAME[w]).join(', ') };
 }
 
-export async function revealLogin(requestId: string, code: string): Promise<{ ok: true; login: { username: string; password: string; url: string; notes: string } } | { ok: false; error: string }> {
+export async function revealLogin(requestId: string, code: string): Promise<{ ok: true; fields: { name: string; value: string }[] } | { ok: false; error: string }> {
   const viewer = await credentialViewer();
   if (!viewer) return { ok: false, error: 'Your login cannot view credentials.' };
   const secret = process.env.AUTH_SESSION_SECRET;
@@ -83,5 +83,5 @@ export async function revealLogin(requestId: string, code: string): Promise<{ ok
   if ('error' in sheet) return { ok: false, error: sheet.error };
   const row = sheet.rows.find((r) => r.key === req.row_key);
   if (!row) return { ok: false, error: 'This login has moved in the sheet. Please refresh the page.' };
-  return { ok: true, login: { username: row.username, password: row.password, url: row.url, notes: row.notes } };
+  return { ok: true, fields: row.fields };
 }
