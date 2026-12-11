@@ -143,6 +143,7 @@ export const EXIT_HANDOVER = {
   accessMap: [
     { system: 'Dashboard (reports.dentalnation.com)', holders: V('Admins: Mr Akbar, Ms Shadi and Gautam. They manage logins and access, edit recipients and make changes from the Users tab. Dr Luvi and the team have their own logins') },
     { system: 'Alerts mailbox (sends the 9am emails)', holders: V('Already on the Dental Nation server: no handover needed') },
+    { system: 'Dental Nation logins (credentials sheet)', holders: V('Mr Akbar, Dr Luvi, Gautam and Ms Shadi, from the Password credentials tab next to this handover. Each view emails a one-time code to all four') },
     { system: 'Meta Business Manager', holders: V('Zavis (Syed), Gautam, Dr Luvi') },
     { system: 'Google Ads (both accounts)', holders: V('Zavis (Syed), Gautam, Dr Luvi') },
     { system: 'Google Business Profiles (three clinics)', holders: V('Gautam is already the owner: no action needed') },
