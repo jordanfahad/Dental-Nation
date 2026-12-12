@@ -17,3 +17,12 @@ test('exit handover: links are internal pages; pending items are counted', () =>
   for (const g of EXIT_HANDOVER.howTo) if (g.link) assert.match(g.link.href, /^\//, g.title);
   assert.ok(exitPendingCount() > 0);
 });
+
+test('hosting handover: names only, no values, no contact details, no dashes', async () => {
+  const h = await import('../config/hosting-handover');
+  const t = JSON.stringify(h);
+  assert.doesNotMatch(t, /[\w.+-]+@[\w-]+\.[\w.]+/, 'no email addresses');
+  assert.doesNotMatch(t, /[–—]/);
+  assert.ok(h.SETTING_NAMES.includes('CRON_SECRET') && h.SETTING_NAMES.every((n) => /^[A-Z0-9_]+$/.test(n)));
+  assert.equal(h.SCHEDULES.length, 3);
+});

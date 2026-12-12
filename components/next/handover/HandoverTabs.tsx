@@ -1,11 +1,12 @@
-/** Sub-tabs of the exit handover: the handover itself and Password credentials. */
-export function HandoverTabs({ active }: { active: 'handover' | 'credentials' }) {
+/** Sub-tabs of the exit handover: the handover, Password credentials, Code and hosting. */
+export function HandoverTabs({ active }: { active: 'handover' | 'credentials' | 'hosting' }) {
   const tabs = [
     { key: 'handover', label: 'Handover', href: '/next/handover' },
     { key: 'credentials', label: 'Password credentials', href: '/next/handover/credentials' },
+    { key: 'hosting', label: 'Code and hosting', href: '/next/handover/hosting' },
   ] as const;
   return (
-    <nav className="mb-4 flex gap-2 border-b border-dn-line" aria-label="Handover tabs">
+    <nav className="mb-4 flex flex-wrap gap-2 border-b border-dn-line" aria-label="Handover tabs">
       {tabs.map((t) => (
         <a
           key={t.key}
